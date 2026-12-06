@@ -15,6 +15,9 @@ struct MainSplitView: View {
             case .gitStatus:
                 GitChangesListView(store: store)
                     .navigationSplitViewColumnWidth(min: 280, ideal: 340, max: 460)
+            case .environment:
+                EnvironmentListView(store: store)
+                    .navigationSplitViewColumnWidth(min: 300, ideal: 360, max: 480)
             case .all, .group, .project, .none:
                 SkillListView(store: store)
                     .navigationSplitViewColumnWidth(min: 280, ideal: 340, max: 460)
@@ -25,9 +28,14 @@ struct MainSplitView: View {
                 PluginDetailView(store: store)
             case .gitStatus:
                 GitActionsDetailView(store: store)
+            case .environment:
+                EnvironmentDetailView(store: store)
             case .all, .group, .project, .none:
                 SkillDetailView(store: store)
             }
+        }
+        .sheet(isPresented: $store.isShowingCloneSheet) {
+            CloneRepositorySheet(store: store)
         }
         .alert(
             "操作提示",

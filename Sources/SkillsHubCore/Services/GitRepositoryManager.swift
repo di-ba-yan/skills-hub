@@ -125,6 +125,45 @@ public struct GitRepositoryManager: Sendable {
         }
     }
 
+    public static func cloneRepository(from remoteURL: String, to destinationURL: URL) throws {
+        let trimmedURL = remoteURL.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedURL.isEmpty else {
+            throw GitCommandError.commandFailed("请输入有效的 Git 仓库地址")
+        }
+
+        let fm = FileManager.default
+        if fm.fileExists(atPath: destinationURL.path) {
+            let contents = (try? fm.contentsOfDirectory(atPath: destinationURL.path)) ?? []
+            if !contents.isEmpty {
+                throw GitCommandError.commandFailed("目标目录非空，无法克隆：\(destinationURL.path)")
+            }
+        } else {
+            try fm.createDirectory(at: destinationURL.deletingLastPathComponent(), withIntermediateDirectories: true)
+        }
+
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/git")
+        process.arguments = ["clone", trimmedURL, destinationURL.path]
+
+        let stdoutPipe = Pipe()
+        let stderrPipe = Pipe()
+        process.standardOutput = stdoutPipe
+        process.standardError = stderrPipe
+
+        try process.run()
+        process.waitUntilExit()
+
+        guard process.terminationStatus == 0 else {
+            let stderr = String(data: stderrPipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+            let stdout = String(data: stdoutPipe.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
+            let msg = [stderr, stdout]
+                .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty }
+                .joined(separator: "\n")
+            throw GitCommandError.commandFailed(msg.isEmpty ? "git clone 失败" : msg)
+        }
+    }
+
     // MARK: - Process Runner
 
     private struct CommandResult {

@@ -115,6 +115,25 @@ struct SidebarView: View {
                     Image(systemName: "arrow.triangle.branch")
                 }
                 .tag(SidebarSelection.gitStatus)
+
+                Label {
+                    HStack {
+                        Text("环境与设置")
+                        Spacer()
+                        if !store.skillsRootExists {
+                            Image(systemName: "exclamationmark.triangle.fill")
+                                .font(.caption)
+                                .foregroundStyle(.orange)
+                        } else if !store.scatteredSkills.isEmpty {
+                            Text("\(store.scatteredSkills.count)")
+                                .font(.caption)
+                                .foregroundStyle(.orange)
+                        }
+                    }
+                } icon: {
+                    Image(systemName: "gearshape")
+                }
+                .tag(SidebarSelection.environment)
             }
         }
         .listStyle(.sidebar)

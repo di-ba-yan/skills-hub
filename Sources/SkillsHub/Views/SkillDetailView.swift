@@ -3,6 +3,7 @@ import SwiftUI
 
 struct SkillDetailView: View {
     @Bindable var store: SkillsStore
+    @State private var showRawMarkdown = false
 
     var body: some View {
         if let skill = store.selectedSkill {
@@ -249,16 +250,32 @@ struct SkillDetailView: View {
 
     @ViewBuilder
     private func markdownSection(for skill: SkillItem) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("SKILL.md 预览")
-                .font(.headline)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("SKILL.md 预览")
+                    .font(.headline)
+                Spacer()
+                Picker("", selection: $showRawMarkdown) {
+                    Text("渲染预览").tag(false)
+                    Text("源码").tag(true)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .frame(width: 150)
+            }
 
-            Text(skill.markdownContent.isEmpty ? "(正文为空)" : skill.markdownContent)
-                .font(.system(.body, design: .monospaced))
-                .textSelection(.enabled)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(12)
-                .background(Color.secondary.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
+            if showRawMarkdown {
+                Text(skill.markdownContent.isEmpty ? "(正文为空)" : skill.markdownContent)
+                    .font(.system(.body, design: .monospaced))
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(12)
+                    .background(Color.secondary.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
+            } else {
+                MarkdownPreviewView(markdown: skill.markdownContent)
+                    .padding(14)
+                    .background(Color.secondary.opacity(0.04), in: RoundedRectangle(cornerRadius: 8))
+            }
         }
     }
 }

@@ -31,6 +31,7 @@ app: release ## 打包为可双击运行的 dist/SkillsHub.app（关闭 App Sand
 	@rm -rf "$(APP_BUNDLE)"
 	@mkdir -p "$(APP_BUNDLE)/Contents/MacOS" "$(APP_BUNDLE)/Contents/Resources"
 	@cp "$(BUILD_DIR)/$(APP_NAME)" "$(APP_BUNDLE)/Contents/MacOS/$(APP_NAME)"
+	@if [ -f "Resources/AppIcon.icns" ]; then cp "Resources/AppIcon.icns" "$(APP_BUNDLE)/Contents/Resources/AppIcon.icns"; fi
 	@printf '%s\n' \
 		'<?xml version="1.0" encoding="UTF-8"?>' \
 		'<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">' \
@@ -40,6 +41,8 @@ app: release ## 打包为可双击运行的 dist/SkillsHub.app（关闭 App Sand
 		'	<string>zh_CN</string>' \
 		'	<key>CFBundleExecutable</key>' \
 		'	<string>$(APP_NAME)</string>' \
+		'	<key>CFBundleIconFile</key>' \
+		'	<string>AppIcon</string>' \
 		'	<key>CFBundleIdentifier</key>' \
 		'	<string>com.lhqs.SkillsHub</string>' \
 		'	<key>CFBundleInfoDictionaryVersion</key>' \

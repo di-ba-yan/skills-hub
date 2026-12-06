@@ -8,6 +8,33 @@ public struct SkillScanner: Sendable {
         self.rootURL = rootURL
     }
 
+    public var rootExists: Bool {
+        var isDir: ObjCBool = false
+        return FileManager.default.fileExists(atPath: rootURL.path, isDirectory: &isDir) && isDir.boolValue
+    }
+
+    /// Initializes a brand-new `my-skills` repository with a starter example skill if it does not exist yet.
+    public static func bootstrapDefaultRepository(at rootURL: URL) throws {
+        let fm = FileManager.default
+        let exampleDir = rootURL.appendingPathComponent("agents/hello-skill", isDirectory: true)
+        try fm.createDirectory(at: exampleDir, withIntermediateDirectories: true)
+
+        let exampleMarkdown = exampleDir.appendingPathComponent("SKILL.md", isDirectory: false)
+        if !fm.fileExists(atPath: exampleMarkdown.path) {
+            let starterContent = """
+            ---
+            name: hello-skill
+            description: 示例 Skill：用于验证多智能体软链接同步是否正常工作。
+            ---
+
+            # Hello Skill
+
+            这是一个自动生成的示例 Skill，你可以随时修改或删除它，或在 `\(rootURL.path)/<group>/<skill_name>/SKILL.md` 下添加更多 Skill。
+            """
+            try starterContent.write(to: exampleMarkdown, atomically: true, encoding: .utf8)
+        }
+    }
+
     public struct ScanResult: Sendable {
         public let skills: [SkillItem]
         public let groups: [String]

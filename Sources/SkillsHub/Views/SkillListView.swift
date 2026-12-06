@@ -76,7 +76,35 @@ struct SkillListView: View {
             }
         }
         .overlay {
-            if skills.isEmpty {
+            if !store.skillsRootExists {
+                ContentUnavailableView {
+                    Label("欢迎使用 Skills Hub", systemImage: "folder.badge.plus")
+                } description: {
+                    Text("未检测到统一 Skill 源目录：\(store.skillsRootURL.path)\n新机器首次使用可一键创建示例仓库、关联已有目录或从 Git 克隆。")
+                } actions: {
+                    HStack(spacing: 10) {
+                        if !store.scatteredSkills.isEmpty {
+                            Button("一键纳管本机 \(store.scatteredSkills.count) 个 Skill") {
+                                store.adoptAllNonConflictingScatteredSkills()
+                            }
+                            .buttonStyle(.borderedProminent)
+                        } else {
+                            Button("创建默认仓库") {
+                                store.bootstrapDefaultRepository()
+                            }
+                            .buttonStyle(.borderedProminent)
+                        }
+
+                        Button("选择已有目录") {
+                            store.pickSkillsRootDirectory()
+                        }
+
+                        Button("从 Git 克隆") {
+                            store.isShowingCloneSheet = true
+                        }
+                    }
+                }
+            } else if skills.isEmpty {
                 ContentUnavailableView(
                     "未找到匹配的 Skill",
                     systemImage: "magnifyingglass",

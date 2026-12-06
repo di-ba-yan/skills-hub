@@ -22,12 +22,42 @@ struct SkillsHubApp: App {
         }
         .defaultSize(width: 1120, height: 720)
 
-        MenuBarExtra("Skills Hub", systemImage: "link.circle") {
+        MenuBarExtra {
             MenuBarContentView(store: store) {
                 openWindow(id: "main")
                 NSApplication.shared.activate(ignoringOtherApps: true)
             }
+        } label: {
+            Image(nsImage: Self.makeMenuBarIcon())
+                .accessibilityLabel("Skills Hub")
         }
+    }
+
+    private static func makeMenuBarIcon() -> NSImage {
+        let size = NSSize(width: 18, height: 18)
+        let image = NSImage(size: size, flipped: false) { rect in
+            let roundedRect = rect.insetBy(dx: 1.5, dy: 1.5)
+            let border = NSBezierPath(roundedRect: roundedRect, xRadius: 4.5, yRadius: 4.5)
+            border.lineWidth = 1.4
+            NSColor.labelColor.setStroke()
+            border.stroke()
+
+            let config = NSImage.SymbolConfiguration(pointSize: 9.5, weight: .bold)
+            if let symbol = NSImage(systemSymbolName: "link", accessibilityDescription: nil)?
+                .withSymbolConfiguration(config) {
+                let symSize = symbol.size
+                let drawRect = NSRect(
+                    x: (rect.width - symSize.width) / 2,
+                    y: (rect.height - symSize.height) / 2,
+                    width: symSize.width,
+                    height: symSize.height
+                )
+                symbol.draw(in: drawRect)
+            }
+            return true
+        }
+        image.isTemplate = true
+        return image
     }
 }
 

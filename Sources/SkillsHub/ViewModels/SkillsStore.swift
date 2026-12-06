@@ -9,6 +9,7 @@ public enum SidebarSelection: Hashable, Sendable {
     case project(ProjectItem.ID)
     case plugins
     case gitStatus
+    case environment
 }
 
 @MainActor
@@ -19,6 +20,8 @@ public final class SkillsStore {
     public private(set) var projects: [ProjectItem] = []
     public private(set) var plugins: [PluginItem] = []
     public private(set) var gitStatus: GitStatusSnapshot = .notARepository
+    public private(set) var skillsRootExists: Bool = false
+    public private(set) var scatteredSkills: [SymlinkManager.ScatteredSkillCandidate] = []
     public private(set) var statuses: [SkillItem.ID: [AgentTarget.ID: SymlinkStatus]] = [:]
     public private(set) var projectStatuses: [ProjectItem.ID: [SkillItem.ID: SymlinkStatus]] = [:]
 
@@ -28,30 +31,33 @@ public final class SkillsStore {
     public var searchText: String = ""
     public var commitMessage: String = ""
     public var isGitBusy: Bool = false
+    public var isShowingCloneSheet: Bool = false
     public var lastErrorMessage: String?
 
     public let agentTargets: [AgentTarget]
-    private let scanner: SkillScanner
+    private let settingsStore: AppSettingsStore
+    private var scanner: SkillScanner
     private let symlinkManager: SymlinkManager
     private let projectStore: ProjectStore
     private let pluginManager: PluginConfigManager
-    private let gitManager: GitRepositoryManager
+    private var gitManager: GitRepositoryManager
     private var directoryWatcher: DirectoryWatcher?
 
     public init(
-        scanner: SkillScanner = SkillScanner(),
+        settingsStore: AppSettingsStore = AppSettingsStore(),
         symlinkManager: SymlinkManager = SymlinkManager(),
         projectStore: ProjectStore = ProjectStore(),
         pluginManager: PluginConfigManager = PluginConfigManager(),
-        gitManager: GitRepositoryManager = GitRepositoryManager(),
         agentTargets: [AgentTarget] = AgentTarget.defaultTargets(),
         enableWatcher: Bool = true
     ) {
-        self.scanner = scanner
+        self.settingsStore = settingsStore
+        let rootURL = settingsStore.skillsRootURL
+        self.scanner = SkillScanner(rootURL: rootURL)
         self.symlinkManager = symlinkManager
         self.projectStore = projectStore
         self.pluginManager = pluginManager
-        self.gitManager = gitManager
+        self.gitManager = GitRepositoryManager(repositoryURL: rootURL)
         self.agentTargets = agentTargets
         self.projects = projectStore.load()
 
@@ -83,7 +89,25 @@ public final class SkillsStore {
             return "插件开关"
         case .gitStatus:
             return "仓库 Git"
+        case .environment:
+            return "环境与设置"
         }
+    }
+
+    public var skillsRootURL: URL {
+        settingsStore.skillsRootURL
+    }
+
+    public var defaultSkillsRootURL: URL {
+        settingsStore.defaultSkillsRootURL
+    }
+
+    public var codexConfigURL: URL {
+        pluginManager.codexConfigURL
+    }
+
+    public var claudeSettingsURL: URL {
+        pluginManager.claudeSettingsURL
     }
 
     public var selectedPlugin: PluginItem? {
@@ -96,7 +120,7 @@ public final class SkillsStore {
         switch selectedSidebarItem {
         case .group(let groupName):
             baseFiltered = skills.filter { $0.group == groupName }
-        case .all, .project, .plugins, .gitStatus, .none:
+        case .all, .project, .plugins, .gitStatus, .environment, .none:
             baseFiltered = skills
         }
 
@@ -137,6 +161,7 @@ public final class SkillsStore {
 
     public func reload() {
         do {
+            skillsRootExists = scanner.rootExists
             let result = try scanner.scan()
             skills = result.skills
             groups = result.groups
@@ -175,6 +200,7 @@ public final class SkillsStore {
             }
 
             refreshGitStatus()
+            scatteredSkills = symlinkManager.scanScatteredSkills(in: agentTargets, skillsRootURL: skillsRootURL)
             refreshWatchedDirectories()
         } catch {
             lastErrorMessage = "扫描 Skill 仓库失败：\(error.localizedDescription)"
@@ -397,6 +423,112 @@ public final class SkillsStore {
             reload()
         } catch {
             lastErrorMessage = error.localizedDescription
+        }
+    }
+
+    // MARK: - Environment & Bootstrap Actions
+
+    public func bootstrapDefaultRepository() {
+        do {
+            try SkillScanner.bootstrapDefaultRepository(at: skillsRootURL)
+            reload()
+        } catch {
+            lastErrorMessage = "创建默认仓库失败：\(error.localizedDescription)"
+        }
+    }
+
+    public func pickSkillsRootDirectory() {
+        let panel = NSOpenPanel()
+        panel.title = "选择统一 Skill 源目录"
+        panel.prompt = "设为源目录"
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+
+        if panel.runModal() == .OK, let url = panel.url {
+            updateSkillsRoot(url)
+        }
+    }
+
+    public func updateSkillsRoot(_ url: URL) {
+        var isDir: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue else {
+            lastErrorMessage = "所选路径不是有效目录：\(url.path)"
+            return
+        }
+        settingsStore.skillsRootURL = url
+        scanner = SkillScanner(rootURL: url)
+        gitManager = GitRepositoryManager(repositoryURL: url)
+        reload()
+    }
+
+    public func resetSkillsRootToDefault() {
+        settingsStore.resetSkillsRootToDefault()
+        let defaultURL = settingsStore.skillsRootURL
+        scanner = SkillScanner(rootURL: defaultURL)
+        gitManager = GitRepositoryManager(repositoryURL: defaultURL)
+        reload()
+    }
+
+    public func cloneSkillsRepository(from remoteURL: String, to destinationURL: URL) {
+        isGitBusy = true
+        Task { [weak self] in
+            do {
+                try await Task.detached(priority: .userInitiated) {
+                    try GitRepositoryManager.cloneRepository(from: remoteURL, to: destinationURL)
+                }.value
+                guard let self else { return }
+                self.isGitBusy = false
+                self.isShowingCloneSheet = false
+                self.updateSkillsRoot(destinationURL)
+            } catch {
+                guard let self else { return }
+                self.isGitBusy = false
+                self.lastErrorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    public func directoryExists(_ url: URL) -> Bool {
+        var isDir: ObjCBool = false
+        return FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir) && isDir.boolValue
+    }
+
+    public func fileExists(_ url: URL) -> Bool {
+        FileManager.default.fileExists(atPath: url.path)
+    }
+
+    public func ensureAgentDirectoryExists(_ target: AgentTarget) {
+        do {
+            try FileManager.default.createDirectory(at: target.skillsDirectoryURL, withIntermediateDirectories: true)
+            reload()
+        } catch {
+            lastErrorMessage = "创建目录失败：\(error.localizedDescription)"
+        }
+    }
+
+    public func adoptScatteredSkill(_ candidate: SymlinkManager.ScatteredSkillCandidate) {
+        do {
+            try symlinkManager.adoptScatteredSkill(candidate, skillsRootURL: skillsRootURL)
+            reload()
+        } catch {
+            lastErrorMessage = error.localizedDescription
+            reload()
+        }
+    }
+
+    public func adoptAllNonConflictingScatteredSkills() {
+        var errors: [String] = []
+        for candidate in scatteredSkills where !candidate.alreadyExistsInSuggestedGroup {
+            do {
+                try symlinkManager.adoptScatteredSkill(candidate, skillsRootURL: skillsRootURL)
+            } catch {
+                errors.append("\(candidate.directoryName): \(error.localizedDescription)")
+            }
+        }
+        reload()
+        if !errors.isEmpty {
+            lastErrorMessage = errors.joined(separator: "\n")
         }
     }
 
