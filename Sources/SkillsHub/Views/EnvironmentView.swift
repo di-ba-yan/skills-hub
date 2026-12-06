@@ -203,24 +203,39 @@ struct EnvironmentDetailView: View {
     @Bindable var store: SkillsStore
     @State private var copiedPrompt = false
 
-    private static let archivePromptText = """
-    请帮我把本机散落在各 AI 智能体目录中的 Skills 归档到统一仓库 `~/skills/`，并原位替换为一级平铺软链接。请严格遵守以下规则：
+    private var archivePromptText: String {
+        let rootPath = store.skillsRootURL.path
+        let configuredDirs = store.allAgentTargets
+            .map { target in
+                let ignoreNote = target.ignoredEntryNames.isEmpty
+                    ? ""
+                    : "（⚠️ 必须跳过 `\(target.ignoredEntryNames.sorted().joined(separator: "`, `"))` 系统内置目录，严禁移动或删除）"
+                return "   - `\(target.skillsDirectoryURL.path)`\(ignoreNote)"
+            }
+            .joined(separator: "\n")
 
-    1. 扫描以下目录中的一级子目录（跳过已是软链接的条目）：
-       - `~/.claude/skills`
-       - `~/.codex/skills`（⚠️ 必须跳过 `.system` 系统内置目录，严禁移动或删除）
-       - `~/.pi/agent/skills`
-       - `~/.agents/skills`
-       - `~/.config/opencode/skills`
-       - `~/.gemini/skills`
-       - `~/.copilot/skills`
-       - `~/.workbuddy/skills`
-       - `~/.qoder/skills`
-    2. 对包含 `SKILL.md` 的实体目录，按来源或业务归类到 `~/skills/<group>/<skill_name>/`（例如 `claude/`、`codex/`、`lark/`、`agents/`）。
-    3. 如果多个目录存在同名 Skill：先对比内容差异；内容一致则合并保留一份，内容不同则分别放在对应 `<group>/` 下（绝不互相覆盖）。
-    4. 归档后，在原智能体目录创建指向 `~/skills/<group>/<skill_name>` 的软链接（`ln -s`），保证现有智能体立即可用。
-    5. 先列出迁移计划并确认，执行完成后输出迁移结果汇总表。
-    """
+        return """
+        请帮我把本机散落在各 AI 智能体目录中的 Skills 归档到统一仓库 `\(rootPath)`，并原位替换为一级平铺软链接。请严格遵守以下规则：
+
+        1. 自动发现并扫描所有存在的智能体 Skills 目录（不限于下列已配置目录）：
+        \(configuredDirs)
+           - 同时自动探测本机其他常见或隐藏目录（如 `~/.cursor/skills`、`~/.codeium/windsurf/skills`、`~/.windsurf/skills`、`~/.kiro/skills`、`~/.cline/skills`、`~/.roo/skills`、`~/.config/*/skills`、`~/*/skills` 等实际存在的目录）。
+
+        2. 按条目类型分别处理各目录下的一级子条目（跳过 `.DS_Store` 等非 Skill 文件及各智能体受保护的系统目录）：
+           - **实体目录**（含 `SKILL.md`）：归档移动到 `\(rootPath)/<group>/<skill_name>/`。
+           - **已指向 `\(rootPath)` 内部的软链接**：说明已受统一仓库管理，直接跳过保留。
+           - **指向外部路径的软链接（特殊情况）**：先通过 `readlink` / `realpath` 解析真实源路径；若解析出的目标目录有效且包含 `SKILL.md`，请**完整复制一份真实目录内容**（解引用拷贝实体及附属 `references/`、`scripts/`，切勿破坏或移动外部原始目录）到 `\(rootPath)/<group>/<skill_name>/`，再将原软链接替换为指向 `\(rootPath)/<group>/<skill_name>`。
+           - **失效的悬空软链接（broken symlink）**：不要静默删除，请在迁移计划中单独标出并向我确认处理方式。
+
+        3. 同名去重与分组归类：
+           - 按来源或业务归类到 `\(rootPath)/<group>/<skill_name>/`（例如 `claude/`、`codex/`、`lark/`、`agents/`、`custom/`）。
+           - 如果多个目录（含外部软链接解析出的实体）存在同名 Skill：先对比内容差异；内容一致则合并保留一份，内容不同则分别放在各自 `<group>/` 下（绝不互相覆盖）。
+
+        4. 重建软链与确认执行：
+           - 归档完成后，在原智能体目录创建指向 `\(rootPath)/<group>/<skill_name>` 的一级平铺软链接（`ln -s`），保证所有智能体立即可用。
+           - 先列出完整迁移计划（区分：实体移动 / 外部软链实体拷贝 / 已归档跳过 / 悬空软链或冲突）并等我确认；执行完成后输出迁移结果汇总表。
+        """
+    }
 
     var body: some View {
         ScrollView {
@@ -284,7 +299,7 @@ struct EnvironmentDetailView: View {
                         Spacer()
                         Button {
                             NSPasteboard.general.clearContents()
-                            NSPasteboard.general.setString(Self.archivePromptText, forType: .string)
+                            NSPasteboard.general.setString(archivePromptText, forType: .string)
                             copiedPrompt = true
                             DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
                                 copiedPrompt = false
@@ -300,7 +315,7 @@ struct EnvironmentDetailView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
 
-                    Text(Self.archivePromptText)
+                    Text(archivePromptText)
                         .font(.system(.callout, design: .monospaced))
                         .textSelection(.enabled)
                         .padding(12)
