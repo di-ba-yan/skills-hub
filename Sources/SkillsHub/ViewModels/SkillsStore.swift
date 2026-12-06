@@ -333,6 +333,26 @@ public final class SkillsStore {
         }
     }
 
+    public func pickProjectAndMount(skill: SkillItem) {
+        let panel = NSOpenPanel()
+        panel.title = "选择要挂载「\(skill.name)」的项目目录"
+        panel.prompt = "挂载到此项目"
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+
+        if panel.runModal() == .OK, let url = panel.url {
+            let item = ProjectItem(url: url)
+            if !projects.contains(where: { $0.id == item.id }) {
+                projects.append(item)
+                projects.sort { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+                try? projectStore.save(projects)
+            }
+            setProjectEnabled(true, skill: skill, project: item)
+            reload()
+        }
+    }
+
     public func addProject(url: URL) {
         var isDir: ObjCBool = false
         guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue else {

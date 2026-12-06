@@ -136,6 +136,21 @@ struct EnvironmentListView: View {
 
 struct EnvironmentDetailView: View {
     @Bindable var store: SkillsStore
+    @State private var copiedPrompt = false
+
+    private static let archivePromptText = """
+    请帮我把本机散落在各 AI 智能体目录中的 Skills 归档到统一仓库 `~/.my-skills/`，并原位替换为一级平铺软链接。请严格遵守以下规则：
+
+    1. 扫描以下目录中的一级子目录（跳过已是软链接的条目）：
+       - `~/.claude/skills`
+       - `~/.codex/skills`（⚠️ 必须跳过 `.system` 系统内置目录，严禁移动或删除）
+       - `~/.pi/agent/skills`
+       - `~/.agents/skills`
+    2. 对包含 `SKILL.md` 的实体目录，按来源或业务归类到 `~/.my-skills/<group>/<skill_name>/`（例如 `claude/`、`codex/`、`lark/`、`agents/`）。
+    3. 如果多个目录存在同名 Skill：先对比内容差异；内容一致则合并保留一份，内容不同则分别放在对应 `<group>/` 下（绝不互相覆盖）。
+    4. 归档后，在原智能体目录创建指向 `~/.my-skills/<group>/<skill_name>` 的软链接（`ln -s`），保证现有智能体立即可用。
+    5. 先列出迁移计划并确认，执行完成后输出迁移结果汇总表。
+    """
 
     var body: some View {
         ScrollView {
@@ -180,15 +195,52 @@ struct EnvironmentDetailView: View {
                 Divider()
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("旧 Skill 归档与多机迁移操作说明")
+                    Text("旧 Skill 手工归档与多机迁移操作说明")
                         .font(.headline)
                     Text("1. 统一仓库目录结构为 ~/.my-skills/<group>/<skill_name>/SKILL.md（其中 <group> 可按 claude、codex、lark 等自行分类）。")
-                    Text("2. 若此前已在 ~/.claude/skills、~/.codex/skills 等目录中存在实体 Skill 文件夹，请先将其移动到 ~/.my-skills/<group>/ 下，再在 Skills Hub 中打开对应智能体开关即可生成软链接。")
+                    Text("2. 若此前已在 ~/.claude/skills、~/.codex/skills 等目录中存在实体 Skill 文件夹，请先将其移动到 ~/.my-skills/<group>/ 下（注意保留 ~/.codex/skills/.system/），再在 Skills Hub 中打开对应智能体开关即可生成软链接。")
                     Text("3. 若切换开关时提示「实体目录冲突」，说明目标位置仍保留有未迁移的实体文件夹（App 不会自动删除），请点击「在 Finder 中打开」核对并移走后再启用。")
                     Text("4. 多机同步：可将 ~/.my-skills/ 托管到私有 Git 仓库；在新 Mac 上点击「从 Git 克隆」拉取仓库即可恢复。")
                 }
                 .font(.callout)
                 .foregroundStyle(.secondary)
+
+                Divider()
+
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack {
+                        Text("借助 AI Agent 自动归档（推荐 Prompt）")
+                            .font(.headline)
+                        Spacer()
+                        Button {
+                            NSPasteboard.general.clearContents()
+                            NSPasteboard.general.setString(Self.archivePromptText, forType: .string)
+                            copiedPrompt = true
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
+                                copiedPrompt = false
+                            }
+                        } label: {
+                            Label(copiedPrompt ? "已复制 Prompt" : "复制 Prompt", systemImage: copiedPrompt ? "checkmark" : "doc.on.doc")
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.small)
+                    }
+
+                    Text("可将下方 Prompt 直接发送给 Claude Code / Codex / Antigravity，让智能体安全完成扫描、分类归档与软链接替换：")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
+                    Text(Self.archivePromptText)
+                        .font(.system(.callout, design: .monospaced))
+                        .textSelection(.enabled)
+                        .padding(12)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color.secondary.opacity(0.06), in: RoundedRectangle(cornerRadius: 8))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 8)
+                                .stroke(Color.secondary.opacity(0.15), lineWidth: 1)
+                        )
+                }
             }
             .padding(24)
         }

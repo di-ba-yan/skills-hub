@@ -52,12 +52,32 @@
 
 ### 2. 迁移此前散落在各 Agent 目录的旧 Skill
 
-如果此前在 `~/.claude/skills/`、`~/.codex/skills/`、`~/.pi/agent/skills/` 或 `~/.agents/skills/` 中已经直接存放了实体 Skill 文件夹，建议按如下步骤归档：
+如果此前在 `~/.claude/skills/`、`~/.codex/skills/`、`~/.pi/agent/skills/` 或 `~/.agents/skills/` 中已经直接存放了实体 Skill 文件夹，有两种归档方式：
+
+#### 方式 A：手工归档
 
 1. 将各 Agent 目录中的实体 Skill 文件夹移动到 `~/.my-skills/<分类>/` 下（例如：`mv ~/.claude/skills/my-skill ~/.my-skills/claude/`）。
 2. 注意保留 Codex 系统内置目录 `~/.codex/skills/.system/`，**不要移动它**。
 3. 打开 **Skills Hub**，在对应 Skill 的开关中启用目标 Agent，App 会自动在对应目录生成指向 `~/.my-skills/...` 的平铺软链接。
 4. 如果某 Agent 目录下仍残留同名实体文件夹，App 会标黄提示**「实体目录冲突」**并锁定开关，点击「在 Finder 中打开」核对并移走实体目录后即可正常切换。
+
+#### 方式 B：使用 AI Agent 一键完成归档（推荐 Prompt）
+
+你可以直接将以下 Prompt 复制给 **Claude Code / Codex / Antigravity**，由智能体自动完成扫描、去重、归档与软链接重建（也可以在 App 的「环境与设置」页面点击「复制 Prompt」）：
+
+```text
+请帮我把本机散落在各 AI 智能体目录中的 Skills 归档到统一仓库 `~/.my-skills/`，并原位替换为一级平铺软链接。请严格遵守以下规则：
+
+1. 扫描以下目录中的一级子目录（跳过已是软链接的条目）：
+   - `~/.claude/skills`
+   - `~/.codex/skills`（⚠️ 必须跳过 `.system` 系统内置目录，严禁移动或删除）
+   - `~/.pi/agent/skills`
+   - `~/.agents/skills`
+2. 对包含 `SKILL.md` 的实体目录，按来源或业务归类到 `~/.my-skills/<group>/<skill_name>/`（例如 `claude/`、`codex/`、`lark/`、`agents/`）。
+3. 如果多个目录存在同名 Skill：先对比内容差异；内容一致则合并保留一份，内容不同则分别放在对应 `<group>/` 下（绝不互相覆盖）。
+4. 归档后，在原智能体目录创建指向 `~/.my-skills/<group>/<skill_name>` 的软链接（`ln -s`），保证现有智能体立即可用。
+5. 先列出迁移计划并确认，执行完成后输出迁移结果汇总表。
+```
 
 ### 3. 新机器开箱
 

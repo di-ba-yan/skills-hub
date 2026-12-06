@@ -15,6 +15,8 @@ struct SkillDetailView: View {
                         projectControlSection(for: skill, project: project)
                     } else {
                         agentControlSection(for: skill)
+                        Divider()
+                        mountToProjectsSection(for: skill)
                     }
                     if !skill.auxiliaryEntries.isEmpty {
                         Divider()
@@ -93,6 +95,48 @@ struct SkillDetailView: View {
                             store.setEnabled(newValue, skill: skill, target: target)
                         }
                     )
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func mountToProjectsSection(for skill: SkillItem) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("挂载到项目（.agents/skills）")
+                    .font(.headline)
+                Spacer()
+                Button {
+                    store.pickProjectAndMount(skill: skill)
+                } label: {
+                    Label("选择项目目录挂载…", systemImage: "folder.badge.plus")
+                        .font(.caption)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+            }
+
+            if store.projects.isEmpty {
+                Text("尚未添加常用项目。可点击右上角「选择项目目录挂载…」，或在左侧「我的项目」中添加项目。")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else {
+                VStack(spacing: 8) {
+                    ForEach(store.projects) { project in
+                        let status = store.projectStatus(for: skill, project: project)
+                        let targetLinkURL = store.projectLinkURL(for: skill, project: project)
+
+                        linkRow(
+                            title: project.name,
+                            path: targetLinkURL.path,
+                            status: status,
+                            linkURL: targetLinkURL,
+                            onToggle: { newValue in
+                                store.setProjectEnabled(newValue, skill: skill, project: project)
+                            }
+                        )
+                    }
                 }
             }
         }
