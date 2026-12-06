@@ -183,20 +183,32 @@ private struct SkillRowView: View {
                     .buttonStyle(.plain)
                     .help(status.statusText)
                 } else {
+                    let display = badgeDisplay(for: skill)
                     HStack(spacing: 4) {
-                        ForEach(store.agentTargets) { target in
+                        ForEach(display.visible, id: \.id) { target in
                             let status = store.status(for: skill, target: target)
                             Button {
                                 store.toggle(skill: skill, target: target)
                             } label: {
                                 Text(target.shortLabel)
                                     .font(.system(size: 10, weight: .semibold, design: .rounded))
-                                    .frame(width: 20, height: 20)
+                                    .padding(.horizontal, target.shortLabel.count > 1 ? 4 : 0)
+                                    .frame(minWidth: 20, minHeight: 20, maxHeight: 20)
                                     .background(badgeBackground(for: status), in: RoundedRectangle(cornerRadius: 5))
                                     .foregroundStyle(badgeForeground(for: status))
                             }
                             .buttonStyle(.plain)
                             .help("\(target.displayName)：\(status.statusText)")
+                        }
+
+                        if !display.overflow.isEmpty {
+                            Text("+\(display.overflow.count)")
+                                .font(.system(size: 10, weight: .semibold, design: .rounded))
+                                .padding(.horizontal, 5)
+                                .frame(minWidth: 22, minHeight: 20, maxHeight: 20)
+                                .background(overflowBackground(for: skill, targets: display.overflow), in: RoundedRectangle(cornerRadius: 5))
+                                .foregroundStyle(overflowForeground(for: skill, targets: display.overflow))
+                                .help(overflowHelpText(for: skill, targets: display.overflow))
                         }
                     }
                 }
@@ -210,6 +222,58 @@ private struct SkillRowView: View {
             }
         }
         .padding(.vertical, 4)
+    }
+
+    private func badgeDisplay(for skill: SkillItem) -> (visible: [AgentTarget], overflow: [AgentTarget]) {
+        let targets = store.agentTargets
+        let maxInlineCount = 6
+        guard targets.count > maxInlineCount else {
+            return (targets, [])
+        }
+        let limit = 5
+        let activeTargets = targets.filter { store.status(for: skill, target: $0) != .notLinked }
+        let inactiveTargets = targets.filter { store.status(for: skill, target: $0) == .notLinked }
+        let prioritized = activeTargets + inactiveTargets
+        return (Array(prioritized.prefix(limit)), Array(prioritized.dropFirst(limit)))
+    }
+
+    private func hasWarningStatus(_ statuses: [SymlinkStatus]) -> Bool {
+        statuses.contains { status in
+            switch status {
+            case .conflictEntity, .linkedElsewhere:
+                return true
+            case .linked, .notLinked:
+                return false
+            }
+        }
+    }
+
+    private func overflowBackground(for skill: SkillItem, targets: [AgentTarget]) -> Color {
+        let statuses = targets.map { store.status(for: skill, target: $0) }
+        if hasWarningStatus(statuses) {
+            return .orange.opacity(0.25)
+        }
+        if statuses.contains(where: { $0.isLinkedToSource }) {
+            return .accentColor.opacity(0.2)
+        }
+        return .secondary.opacity(0.14)
+    }
+
+    private func overflowForeground(for skill: SkillItem, targets: [AgentTarget]) -> Color {
+        let statuses = targets.map { store.status(for: skill, target: $0) }
+        if hasWarningStatus(statuses) {
+            return .orange
+        }
+        if statuses.contains(where: { $0.isLinkedToSource }) {
+            return .accentColor
+        }
+        return .secondary
+    }
+
+    private func overflowHelpText(for skill: SkillItem, targets: [AgentTarget]) -> String {
+        targets
+            .map { "\($0.displayName)：\(store.status(for: skill, target: $0).statusText)" }
+            .joined(separator: "\n")
     }
 
     private func projectBadgeText(for status: SymlinkStatus) -> String {

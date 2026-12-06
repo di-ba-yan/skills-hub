@@ -1,25 +1,28 @@
 import Foundation
 
 /// Represents one of the supported global AI coding agents and its flat skills directory.
-public struct AgentTarget: Identifiable, Hashable, Sendable {
+public struct AgentTarget: Identifiable, Hashable, Codable, Sendable {
     public let id: String
     public let displayName: String
     public let shortLabel: String
     public let skillsDirectoryURL: URL
     public let ignoredEntryNames: Set<String>
+    public let isCustom: Bool
 
     public init(
         id: String,
         displayName: String,
         shortLabel: String,
         skillsDirectoryURL: URL,
-        ignoredEntryNames: Set<String> = []
+        ignoredEntryNames: Set<String> = [],
+        isCustom: Bool = false
     ) {
         self.id = id
         self.displayName = displayName
         self.shortLabel = shortLabel
         self.skillsDirectoryURL = skillsDirectoryURL
         self.ignoredEntryNames = ignoredEntryNames
+        self.isCustom = isCustom
     }
 
     /// Default global agent targets derived from the current user's home directory.
@@ -51,6 +54,24 @@ public struct AgentTarget: Identifiable, Hashable, Sendable {
                 displayName: "Antigravity",
                 shortLabel: "A",
                 skillsDirectoryURL: homeDirectory.appendingPathComponent(".agents/skills", isDirectory: true)
+            ),
+            AgentTarget(
+                id: "opencode",
+                displayName: "OpenCode",
+                shortLabel: "OC",
+                skillsDirectoryURL: homeDirectory.appendingPathComponent(".config/opencode/skills", isDirectory: true)
+            ),
+            AgentTarget(
+                id: "gemini",
+                displayName: "Gemini CLI",
+                shortLabel: "G",
+                skillsDirectoryURL: homeDirectory.appendingPathComponent(".gemini/skills", isDirectory: true)
+            ),
+            AgentTarget(
+                id: "copilot",
+                displayName: "GitHub Copilot",
+                shortLabel: "CP",
+                skillsDirectoryURL: homeDirectory.appendingPathComponent(".copilot/skills", isDirectory: true)
             )
         ]
     }

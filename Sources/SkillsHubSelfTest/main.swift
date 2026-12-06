@@ -407,6 +407,92 @@ func runOnboardingAndSettingsTests() throws {
     print("PASS: runOnboardingAndSettingsTests")
 }
 
+func runAgentTargetsAndSettingsTests() throws {
+    let fm = FileManager.default
+    let tempRoot = fm.temporaryDirectory
+        .appendingPathComponent("SkillsHubAgentTests-\(UUID().uuidString)", isDirectory: true)
+    defer { try? fm.removeItem(at: tempRoot) }
+    try fm.createDirectory(at: tempRoot, withIntermediateDirectories: true)
+
+    let fakeHome = tempRoot.appendingPathComponent("home", isDirectory: true)
+    let targets = AgentTarget.defaultTargets(homeDirectory: fakeHome)
+    try assertEqual(
+        targets.map(\.id),
+        ["claude", "codex", "pi", "agents", "opencode", "gemini", "copilot"],
+        "defaultTargets should include 7 built-in agents"
+    )
+    try assertEqual(
+        targets.first(where: { $0.id == "opencode" })?.skillsDirectoryURL.path,
+        fakeHome.appendingPathComponent(".config/opencode/skills").path,
+        "opencode skills path"
+    )
+    try assertEqual(
+        targets.first(where: { $0.id == "gemini" })?.skillsDirectoryURL.path,
+        fakeHome.appendingPathComponent(".gemini/skills").path,
+        "gemini skills path"
+    )
+    try assertEqual(
+        targets.first(where: { $0.id == "copilot" })?.skillsDirectoryURL.path,
+        fakeHome.appendingPathComponent(".copilot/skills").path,
+        "copilot skills path"
+    )
+    try assertEqual(
+        targets.first(where: { $0.id == "codex" })?.ignoredEntryNames,
+        Set([".system"]),
+        "codex ignoredEntryNames"
+    )
+
+    let suiteName = "SkillsHubAgentTest.\(UUID().uuidString)"
+    let defaults = UserDefaults(suiteName: suiteName)!
+    defer { defaults.removePersistentDomain(forName: suiteName) }
+
+    let settings = AppSettingsStore(userDefaults: defaults, homeDirectory: fakeHome)
+    try assertEqual(settings.enabledAgentTargets().count, 7, "all 7 agents enabled by default")
+
+    settings.setAgentEnabled(false, id: "copilot")
+    settings.setAgentEnabled(false, id: "gemini")
+    try assertEqual(
+        settings.enabledAgentTargets().map(\.id),
+        ["claude", "codex", "pi", "agents", "opencode"],
+        "disabled agents filtered out"
+    )
+
+    let customDir = tempRoot.appendingPathComponent("custom-agent/skills", isDirectory: true)
+    let custom = settings.addCustomAgent(
+        displayName: "Cursor",
+        shortLabel: "Cursor",
+        skillsDirectoryURL: customDir,
+        ignoredEntryNames: [".keep"]
+    )
+    try assertEqual(custom.shortLabel, "Cu", "shortLabel truncated to 2 chars")
+    try assertTrue(custom.isCustom, "custom flag set")
+    try assertEqual(settings.allAgentTargets().count, 8, "custom agent appended to allAgentTargets")
+    try assertEqual(settings.enabledAgentTargets().last?.id, custom.id, "custom agent enabled by default")
+
+    // Verify symlink works for custom agent
+    let skillDir = tempRoot.appendingPathComponent("skills/agents/demo", isDirectory: true)
+    try fm.createDirectory(at: skillDir, withIntermediateDirectories: true)
+    try "# Demo".write(to: skillDir.appendingPathComponent("SKILL.md"), atomically: true, encoding: .utf8)
+    let skill = SkillItem(
+        group: "agents",
+        directoryName: "demo",
+        name: "demo",
+        description: "",
+        sourceURL: skillDir.standardizedFileURL,
+        skillMarkdownURL: skillDir.appendingPathComponent("SKILL.md"),
+        markdownContent: "# Demo",
+        auxiliaryEntries: []
+    )
+    let symlinkManager = SymlinkManager()
+    try symlinkManager.enable(skill, in: custom)
+    try assertEqual(symlinkManager.status(for: skill, in: custom), .linked, "custom agent symlink enabled")
+
+    settings.removeCustomAgent(id: custom.id)
+    try assertEqual(settings.allAgentTargets().count, 7, "custom agent removed")
+
+    print("PASS: runAgentTargetsAndSettingsTests")
+}
+
 do {
     try runScannerTests()
     try runSymlinkTests()
@@ -415,6 +501,7 @@ do {
     try runPluginConfigTests()
     try runGitRepositoryTests()
     try runOnboardingAndSettingsTests()
+    try runAgentTargetsAndSettingsTests()
     print("ALL TESTS PASSED")
 } catch {
     fputs("TEST FAILED: \(error)\n", stderr)

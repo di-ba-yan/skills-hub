@@ -3,6 +3,7 @@ import SwiftUI
 
 struct EnvironmentListView: View {
     @Bindable var store: SkillsStore
+    @State private var isShowingAddAgentSheet = false
 
     var body: some View {
         List {
@@ -51,16 +52,65 @@ struct EnvironmentListView: View {
                 .padding(.vertical, 4)
             }
 
-            Section("全局智能体目标目录") {
-                ForEach(store.agentTargets) { target in
+            Section {
+                HStack(spacing: 8) {
+                    Button("全部启用") {
+                        store.enableAllAgents()
+                    }
+                    .controlSize(.small)
+
+                    Button("仅启用已检测") {
+                        store.enableOnlyDetectedAgents()
+                    }
+                    .controlSize(.small)
+
+                    Spacer()
+
+                    Button {
+                        isShowingAddAgentSheet = true
+                    } label: {
+                        Label("添加自定义", systemImage: "plus")
+                    }
+                    .controlSize(.small)
+                }
+                .padding(.vertical, 2)
+
+                ForEach(store.allAgentTargets) { target in
                     let exists = store.directoryExists(target.skillsDirectoryURL)
+                    let isEnabled = store.isAgentEnabled(target)
                     HStack(spacing: 10) {
+                        Toggle("", isOn: Binding(
+                            get: { isEnabled },
+                            set: { store.setAgentEnabled($0, target: target) }
+                        ))
+                        .toggleStyle(.checkbox)
+                        .labelsHidden()
+                        .help(isEnabled ? "在列表中隐藏 \(target.displayName)" : "在列表中显示 \(target.displayName)")
+
                         Image(systemName: exists ? "checkmark.circle.fill" : "circle.dashed")
                             .foregroundStyle(exists ? .green : .secondary)
 
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(target.displayName)
-                                .font(.headline)
+                            HStack(spacing: 6) {
+                                Text(target.shortLabel)
+                                    .font(.system(size: 10, weight: .semibold, design: .rounded))
+                                    .padding(.horizontal, 5)
+                                    .padding(.vertical, 2)
+                                    .background(.quaternary, in: RoundedRectangle(cornerRadius: 4))
+
+                                Text(target.displayName)
+                                    .font(.headline)
+                                    .foregroundStyle(isEnabled ? .primary : .secondary)
+
+                                if target.isCustom {
+                                    Text("自定义")
+                                        .font(.caption2)
+                                        .padding(.horizontal, 5)
+                                        .padding(.vertical, 1)
+                                        .background(Color.accentColor.opacity(0.15), in: Capsule())
+                                        .foregroundStyle(Color.accentColor)
+                                }
+                            }
                             Text(target.skillsDirectoryURL.path)
                                 .font(.caption2.monospaced())
                                 .foregroundStyle(.secondary)
@@ -81,9 +131,21 @@ struct EnvironmentListView: View {
                             }
                             .controlSize(.small)
                         }
+
+                        if target.isCustom {
+                            Button(role: .destructive) {
+                                store.removeCustomAgent(target)
+                            } label: {
+                                Image(systemName: "trash")
+                            }
+                            .buttonStyle(.borderless)
+                            .help("删除自定义 Agent")
+                        }
                     }
                     .padding(.vertical, 2)
                 }
+            } header: {
+                Text("全局智能体目标目录（已启用 \(store.agentTargets.count)/\(store.allAgentTargets.count)）")
             }
 
             Section("官方插件配置文件") {
@@ -100,6 +162,9 @@ struct EnvironmentListView: View {
                     Label("重新检测", systemImage: "arrow.clockwise")
                 }
             }
+        }
+        .sheet(isPresented: $isShowingAddAgentSheet) {
+            AddCustomAgentSheet(store: store)
         }
     }
 
@@ -146,6 +211,9 @@ struct EnvironmentDetailView: View {
        - `~/.codex/skills`（⚠️ 必须跳过 `.system` 系统内置目录，严禁移动或删除）
        - `~/.pi/agent/skills`
        - `~/.agents/skills`
+       - `~/.config/opencode/skills`
+       - `~/.gemini/skills`
+       - `~/.copilot/skills`
     2. 对包含 `SKILL.md` 的实体目录，按来源或业务归类到 `~/skills/<group>/<skill_name>/`（例如 `claude/`、`codex/`、`lark/`、`agents/`）。
     3. 如果多个目录存在同名 Skill：先对比内容差异；内容一致则合并保留一份，内容不同则分别放在对应 `<group>/` 下（绝不互相覆盖）。
     4. 归档后，在原智能体目录创建指向 `~/skills/<group>/<skill_name>` 的软链接（`ln -s`），保证现有智能体立即可用。
@@ -295,5 +363,97 @@ struct CloneRepositorySheet: View {
                 destinationPath = store.skillsRootURL.path
             }
         }
+    }
+}
+
+struct AddCustomAgentSheet: View {
+    @Bindable var store: SkillsStore
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var displayName = ""
+    @State private var shortLabel = ""
+    @State private var directoryPath = ""
+    @State private var ignoredEntriesText = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("添加自定义 Agent 目标")
+                .font(.title3.bold())
+
+            Text("填写自定义 AI 编程智能体的名称、紧凑徽章缩写（1~2 个字符）及其全局 skills 目录路径。")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text("名称")
+                    .font(.caption.weight(.semibold))
+                TextField("例如：Cursor", text: $displayName)
+                    .textFieldStyle(.roundedBorder)
+            }
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text("缩写徽章（最多 2 个字符）")
+                    .font(.caption.weight(.semibold))
+                TextField("例如：Cu", text: $shortLabel)
+                    .textFieldStyle(.roundedBorder)
+                    .onChange(of: shortLabel) { _, newValue in
+                        if newValue.count > 2 {
+                            shortLabel = String(newValue.prefix(2))
+                        }
+                    }
+            }
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Skills 目录路径")
+                    .font(.caption.weight(.semibold))
+                HStack(spacing: 8) {
+                    TextField("例如：~/.cursor/skills", text: $directoryPath)
+                        .textFieldStyle(.roundedBorder)
+                    Button("选择…") {
+                        if let picked = store.pickCustomAgentDirectory() {
+                            directoryPath = picked.path
+                        }
+                    }
+                }
+            }
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text("忽略条目名称（可选，逗号分隔）")
+                    .font(.caption.weight(.semibold))
+                TextField("例如：.system", text: $ignoredEntriesText)
+                    .textFieldStyle(.roundedBorder)
+            }
+
+            HStack {
+                Spacer()
+                Button("取消") {
+                    dismiss()
+                }
+                Button("添加") {
+                    let expandedPath = NSString(string: directoryPath.trimmingCharacters(in: .whitespacesAndNewlines)).expandingTildeInPath
+                    let ignored = Set(
+                        ignoredEntriesText
+                            .split(separator: ",")
+                            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+                            .filter { !$0.isEmpty }
+                    )
+                    store.addCustomAgent(
+                        displayName: displayName,
+                        shortLabel: shortLabel,
+                        skillsDirectoryURL: URL(fileURLWithPath: expandedPath, isDirectory: true),
+                        ignoredEntryNames: ignored
+                    )
+                    dismiss()
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(
+                    displayName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                        || shortLabel.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                        || directoryPath.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                )
+            }
+        }
+        .padding(20)
+        .frame(width: 440)
     }
 }

@@ -33,7 +33,9 @@ public final class SkillsStore {
     public var isShowingCloneSheet: Bool = false
     public var lastErrorMessage: String?
 
-    public let agentTargets: [AgentTarget]
+    public private(set) var allAgentTargets: [AgentTarget] = []
+    public private(set) var agentTargets: [AgentTarget] = []
+    private let builtInAgentTargets: [AgentTarget]
     private let settingsStore: AppSettingsStore
     private var scanner: SkillScanner
     private let symlinkManager: SymlinkManager
@@ -57,7 +59,7 @@ public final class SkillsStore {
         self.projectStore = projectStore
         self.pluginManager = pluginManager
         self.gitManager = GitRepositoryManager(repositoryURL: rootURL)
-        self.agentTargets = agentTargets
+        self.builtInAgentTargets = agentTargets
         self.projects = projectStore.load()
 
         if enableWatcher {
@@ -159,6 +161,7 @@ public final class SkillsStore {
     }
 
     public func reload() {
+        refreshAgentTargets()
         do {
             skillsRootExists = scanner.rootExists
             let result = try scanner.scan()
@@ -523,6 +526,72 @@ public final class SkillsStore {
         } catch {
             lastErrorMessage = "创建目录失败：\(error.localizedDescription)"
         }
+    }
+
+    // MARK: - Agent Visibility & Custom Targets
+
+    public func isAgentEnabled(_ target: AgentTarget) -> Bool {
+        settingsStore.isAgentEnabled(target.id)
+    }
+
+    public func setAgentEnabled(_ enabled: Bool, target: AgentTarget) {
+        settingsStore.setAgentEnabled(enabled, id: target.id)
+        reload()
+    }
+
+    public func enableAllAgents() {
+        settingsStore.disabledAgentIDs = []
+        reload()
+    }
+
+    public func enableOnlyDetectedAgents() {
+        var disabled: Set<String> = []
+        for target in allAgentTargets {
+            let skillsExists = directoryExists(target.skillsDirectoryURL)
+            let parentExists = directoryExists(target.skillsDirectoryURL.deletingLastPathComponent())
+            if !skillsExists && !parentExists {
+                disabled.insert(target.id)
+            }
+        }
+        settingsStore.disabledAgentIDs = disabled
+        reload()
+    }
+
+    public func addCustomAgent(
+        displayName: String,
+        shortLabel: String,
+        skillsDirectoryURL: URL,
+        ignoredEntryNames: Set<String> = []
+    ) {
+        _ = settingsStore.addCustomAgent(
+            displayName: displayName,
+            shortLabel: shortLabel,
+            skillsDirectoryURL: skillsDirectoryURL,
+            ignoredEntryNames: ignoredEntryNames
+        )
+        reload()
+    }
+
+    public func removeCustomAgent(_ target: AgentTarget) {
+        guard target.isCustom else { return }
+        settingsStore.removeCustomAgent(id: target.id)
+        reload()
+    }
+
+    public func pickCustomAgentDirectory() -> URL? {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.canCreateDirectories = true
+        panel.message = "选择自定义 Agent 的全局 skills 目录"
+        guard panel.runModal() == .OK else { return nil }
+        return panel.url?.standardizedFileURL
+    }
+
+    private func refreshAgentTargets() {
+        allAgentTargets = settingsStore.allAgentTargets(builtInTargets: builtInAgentTargets)
+        agentTargets = settingsStore.enabledAgentTargets(builtInTargets: builtInAgentTargets)
     }
 
     // MARK: - Refresh & System Helpers
