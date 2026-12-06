@@ -1,0 +1,91 @@
+# Skills Hub
+
+纯原生 **SwiftUI macOS 应用**（macOS 14.0+，关闭 App Sandbox），用于通过**单一事实来源（SSOT）+ 一级平铺软链接**机制，统一管理多个 AI 编程智能体（Claude Code、Codex、Pi Agent、Antigravity）的 Skills、项目级挂载与官方内置插件开关。
+
+---
+
+## 核心特性
+
+1. **无状态架构（Stateless）**
+   - 不自建开关状态数据库，所有启用/冲突状态均通过文件系统 `lstat` / `readlink` 实时读取。
+   - 与终端命令（`ln -s`、`~/my-skills/sync-skills.sh`）100% 互通。
+2. **多智能体全局软链接管理**
+   - 统一扫描 `~/my-skills/<group>/<skill_name>/SKILL.md`（支持自定义源目录）。
+   - 支持一键切换与按分类批量启用/关闭以下全局目标：
+     - **Claude Code**：`~/.claude/skills`
+     - **Codex**：`~/.codex/skills`（自动忽略系统内置 `.system` 目录）
+     - **Pi Agent**：`~/.pi/agent/skills`
+     - **Antigravity**：`~/.agents/skills`
+   - **安全保护**：取消启用前严格校验目标为软链接，**严禁删除任何实体目录**；存在同名实体目录时标黄提示「实体目录冲突」并提供 Finder 跳转。
+3. **散落 Skill 自动发现与一键纳管**
+   - 自动巡检 4 个全局 Agent 目录中尚未归档的实体 Skill 目录，支持一键归档移入源仓库并在原位补齐软链接。
+4. **项目级挂载与 Git 保护**
+   - 支持通过选择器或拖拽添加本地项目，挂载至 `<project>/.agents/skills/<skill_name>`。
+   - 若 `<project>/.claude/skills` 不存在，自动创建兼容软链 `../.agents/skills`。
+   - 支持一键写入 `<project>/.git/info/exclude`（追加 `.agents/skills` 与 `.claude/skills`）。
+5. **官方内置插件开关与仓库 Git 同步**
+   - 安全读写 `~/.codex/config.toml`（保留原有注释与配置）与 `~/.claude/settings.json` 中的官方插件开关。
+   - 内置 `~/my-skills/` Git 状态查看、初始化、全部暂存 Commit 与 Push；支持新机器引导与 `git clone` 恢复。
+6. **原生界面与实时同步**
+   - 三栏 `NavigationSplitView` 主窗口 + `MenuBarExtra` 菜单栏常驻快捷入口。
+   - 基于 `DispatchSource` 的实时目录监听（防抖刷新）。
+   - 内置原生 `SKILL.md` 富文本 Markdown 渲染（支持标题、列表、引用、代码块一键复制、GFM 表格及源码切换）。
+
+---
+
+## 环境要求
+
+- **系统**：macOS 14.0+
+- **工具链**：Swift 6.0+（仅安装 Xcode Command Line Tools 即可编译运行，无需完整 Xcode）
+
+---
+
+## 快速开始
+
+项目提供了 [Makefile](Makefile) 封装常用指令：
+
+```bash
+# 查看所有可用指令
+make help
+
+# 打包为 dist/SkillsHub.app 并启动（推荐，不阻塞终端）
+make run
+
+# 编译 Debug 版本
+make build
+
+# 运行全部核心单元测试 (SkillsHubSelfTest)
+make test
+
+# 打包为可双击运行的 dist/SkillsHub.app
+make app
+
+# 安装 SkillsHub.app 到 /Applications
+make install
+
+# 清理构建缓存与打包产物
+make clean
+```
+
+---
+
+## 工程结构
+
+```text
+skills-hub/
+├── DESIGN.md                        # 架构设计与分阶段演进文档
+├── Makefile                         # 构建、测试、打包与安装脚本
+├── Package.swift                    # SwiftPM 工程定义（零第三方依赖）
+├── Resources/
+│   └── AppIcon.icns                 # 应用图标
+└── Sources/
+    ├── SkillsHubCore/               # 核心业务逻辑（无 UI 依赖）
+    │   ├── Models/                  # AgentTarget, SkillItem, ProjectItem, PluginItem, SymlinkStatus
+    │   └── Services/                # SkillScanner, SymlinkManager, DirectoryWatcher, ProjectStore,
+    │                                # PluginConfigManager, GitRepositoryManager, AppSettingsStore
+    ├── SkillsHub/                   # macOS SwiftUI 应用层
+    │   ├── App/                     # SkillsHubApp (主窗口 + MenuBarExtra)
+    │   ├── ViewModels/              # SkillsStore (@Observable)
+    │   └── Views/                   # 三栏视图、MarkdownPreviewView、环境与插件/Git 视图
+    └── SkillsHubSelfTest/           # 独立单元测试可执行目标（使用临时目录隔离）
+```
