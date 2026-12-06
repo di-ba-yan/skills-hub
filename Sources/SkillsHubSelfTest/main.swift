@@ -418,8 +418,8 @@ func runAgentTargetsAndSettingsTests() throws {
     let targets = AgentTarget.defaultTargets(homeDirectory: fakeHome)
     try assertEqual(
         targets.map(\.id),
-        ["claude", "codex", "pi", "agents", "opencode", "gemini", "copilot"],
-        "defaultTargets should include 7 built-in agents"
+        ["claude", "codex", "pi", "agents", "opencode", "gemini", "copilot", "workbuddy", "qoder"],
+        "defaultTargets should include 9 built-in agents"
     )
     try assertEqual(
         targets.first(where: { $0.id == "opencode" })?.skillsDirectoryURL.path,
@@ -437,6 +437,16 @@ func runAgentTargetsAndSettingsTests() throws {
         "copilot skills path"
     )
     try assertEqual(
+        targets.first(where: { $0.id == "workbuddy" })?.skillsDirectoryURL.path,
+        fakeHome.appendingPathComponent(".workbuddy/skills").path,
+        "workbuddy skills path"
+    )
+    try assertEqual(
+        targets.first(where: { $0.id == "qoder" })?.skillsDirectoryURL.path,
+        fakeHome.appendingPathComponent(".qoder/skills").path,
+        "qoder skills path"
+    )
+    try assertEqual(
         targets.first(where: { $0.id == "codex" })?.ignoredEntryNames,
         Set([".system"]),
         "codex ignoredEntryNames"
@@ -447,13 +457,13 @@ func runAgentTargetsAndSettingsTests() throws {
     defer { defaults.removePersistentDomain(forName: suiteName) }
 
     let settings = AppSettingsStore(userDefaults: defaults, homeDirectory: fakeHome)
-    try assertEqual(settings.enabledAgentTargets().count, 7, "all 7 agents enabled by default")
+    try assertEqual(settings.enabledAgentTargets().count, 9, "all 9 agents enabled by default")
 
     settings.setAgentEnabled(false, id: "copilot")
     settings.setAgentEnabled(false, id: "gemini")
     try assertEqual(
         settings.enabledAgentTargets().map(\.id),
-        ["claude", "codex", "pi", "agents", "opencode"],
+        ["claude", "codex", "pi", "agents", "opencode", "workbuddy", "qoder"],
         "disabled agents filtered out"
     )
 
@@ -466,7 +476,7 @@ func runAgentTargetsAndSettingsTests() throws {
     )
     try assertEqual(custom.shortLabel, "Cu", "shortLabel truncated to 2 chars")
     try assertTrue(custom.isCustom, "custom flag set")
-    try assertEqual(settings.allAgentTargets().count, 8, "custom agent appended to allAgentTargets")
+    try assertEqual(settings.allAgentTargets().count, 10, "custom agent appended to allAgentTargets")
     try assertEqual(settings.enabledAgentTargets().last?.id, custom.id, "custom agent enabled by default")
 
     // Verify symlink works for custom agent
@@ -488,7 +498,7 @@ func runAgentTargetsAndSettingsTests() throws {
     try assertEqual(symlinkManager.status(for: skill, in: custom), .linked, "custom agent symlink enabled")
 
     settings.removeCustomAgent(id: custom.id)
-    try assertEqual(settings.allAgentTargets().count, 7, "custom agent removed")
+    try assertEqual(settings.allAgentTargets().count, 9, "custom agent removed")
 
     print("PASS: runAgentTargetsAndSettingsTests")
 }

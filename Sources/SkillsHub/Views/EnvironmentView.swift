@@ -214,6 +214,8 @@ struct EnvironmentDetailView: View {
        - `~/.config/opencode/skills`
        - `~/.gemini/skills`
        - `~/.copilot/skills`
+       - `~/.workbuddy/skills`
+       - `~/.qoder/skills`
     2. 对包含 `SKILL.md` 的实体目录，按来源或业务归类到 `~/skills/<group>/<skill_name>/`（例如 `claude/`、`codex/`、`lark/`、`agents/`）。
     3. 如果多个目录存在同名 Skill：先对比内容差异；内容一致则合并保留一份，内容不同则分别放在对应 `<group>/` 下（绝不互相覆盖）。
     4. 归档后，在原智能体目录创建指向 `~/skills/<group>/<skill_name>` 的软链接（`ln -s`），保证现有智能体立即可用。

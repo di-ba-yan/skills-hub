@@ -72,6 +72,18 @@ public struct AgentTarget: Identifiable, Hashable, Codable, Sendable {
                 displayName: "GitHub Copilot",
                 shortLabel: "CP",
                 skillsDirectoryURL: homeDirectory.appendingPathComponent(".copilot/skills", isDirectory: true)
+            ),
+            AgentTarget(
+                id: "workbuddy",
+                displayName: "WorkBuddy",
+                shortLabel: "WB",
+                skillsDirectoryURL: homeDirectory.appendingPathComponent(".workbuddy/skills", isDirectory: true)
+            ),
+            AgentTarget(
+                id: "qoder",
+                displayName: "Qoder",
+                shortLabel: "Q",
+                skillsDirectoryURL: homeDirectory.appendingPathComponent(".qoder/skills", isDirectory: true)
             )
         ]
     }

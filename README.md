@@ -1,6 +1,6 @@
 # Skills Hub
 
-纯原生 **SwiftUI macOS 应用**（macOS 14.0+，关闭 App Sandbox），用于通过**单一事实来源（SSOT）+ 一级平铺软链接**机制，统一管理多个 AI 编程智能体（Claude Code、Codex、Pi Agent、Antigravity、OpenCode、Gemini CLI、GitHub Copilot 及自定义 Agent）的 Skills、项目级挂载与官方内置插件开关。
+纯原生 **SwiftUI macOS 应用**（macOS 14.0+，关闭 App Sandbox），用于通过**单一事实来源（SSOT）+ 一级平铺软链接**机制，统一管理多个 AI 编程智能体（Claude Code、Codex、Pi Agent、Antigravity、OpenCode、Gemini CLI、GitHub Copilot、WorkBuddy、Qoder 及自定义 Agent）的 Skills、项目级挂载与官方内置插件开关。
 
 ---
 
@@ -19,6 +19,8 @@
      - **OpenCode**：`~/.config/opencode/skills`
      - **Gemini CLI**：`~/.gemini/skills`
      - **GitHub Copilot**：`~/.copilot/skills`
+     - **WorkBuddy**：`~/.workbuddy/skills`
+     - **Qoder**：`~/.qoder/skills`
    - **安全保护**：取消启用前严格校验目标为软链接，**严禁删除任何实体目录**；存在同名实体目录时标黄提示「实体目录冲突」并提供 Finder 跳转。
 3. **项目级挂载与 Git 保护**
    - 支持通过选择器或拖拽添加本地项目，挂载至 `<project>/.agents/skills/<skill_name>`。
@@ -82,6 +84,8 @@
    - `~/.config/opencode/skills`
    - `~/.gemini/skills`
    - `~/.copilot/skills`
+   - `~/.workbuddy/skills`
+   - `~/.qoder/skills`
 2. 对包含 `SKILL.md` 的实体目录，按来源或业务归类到 `~/skills/<group>/<skill_name>/`（例如 `claude/`、`codex/`、`lark/`、`agents/`）。
 3. 如果多个目录存在同名 Skill：先对比内容差异；内容一致则合并保留一份，内容不同则分别放在对应 `<group>/` 下（绝不互相覆盖）。
 4. 归档后，在原智能体目录创建指向 `~/skills/<group>/<skill_name>` 的软链接（`ln -s`），保证现有智能体立即可用。
