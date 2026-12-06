@@ -72,7 +72,7 @@ struct SkillListView: View {
                 } label: {
                     Label("刷新", systemImage: "arrow.clockwise")
                 }
-                .help("重新扫描 ~/my-skills/ 与软链接状态")
+                .help("重新扫描 ~/.my-skills/ 与软链接状态")
             }
         }
         .overlay {
@@ -83,17 +83,10 @@ struct SkillListView: View {
                     Text("未检测到统一 Skill 源目录：\(store.skillsRootURL.path)\n新机器首次使用可一键创建示例仓库、关联已有目录或从 Git 克隆。")
                 } actions: {
                     HStack(spacing: 10) {
-                        if !store.scatteredSkills.isEmpty {
-                            Button("一键纳管本机 \(store.scatteredSkills.count) 个 Skill") {
-                                store.adoptAllNonConflictingScatteredSkills()
-                            }
-                            .buttonStyle(.borderedProminent)
-                        } else {
-                            Button("创建默认仓库") {
-                                store.bootstrapDefaultRepository()
-                            }
-                            .buttonStyle(.borderedProminent)
+                        Button("创建默认仓库") {
+                            store.bootstrapDefaultRepository()
                         }
+                        .buttonStyle(.borderedProminent)
 
                         Button("选择已有目录") {
                             store.pickSkillsRootDirectory()

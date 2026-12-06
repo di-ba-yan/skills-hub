@@ -21,7 +21,6 @@ public final class SkillsStore {
     public private(set) var plugins: [PluginItem] = []
     public private(set) var gitStatus: GitStatusSnapshot = .notARepository
     public private(set) var skillsRootExists: Bool = false
-    public private(set) var scatteredSkills: [SymlinkManager.ScatteredSkillCandidate] = []
     public private(set) var statuses: [SkillItem.ID: [AgentTarget.ID: SymlinkStatus]] = [:]
     public private(set) var projectStatuses: [ProjectItem.ID: [SkillItem.ID: SymlinkStatus]] = [:]
 
@@ -200,7 +199,6 @@ public final class SkillsStore {
             }
 
             refreshGitStatus()
-            scatteredSkills = symlinkManager.scanScatteredSkills(in: agentTargets, skillsRootURL: skillsRootURL)
             refreshWatchedDirectories()
         } catch {
             lastErrorMessage = "扫描 Skill 仓库失败：\(error.localizedDescription)"
@@ -504,31 +502,6 @@ public final class SkillsStore {
             reload()
         } catch {
             lastErrorMessage = "创建目录失败：\(error.localizedDescription)"
-        }
-    }
-
-    public func adoptScatteredSkill(_ candidate: SymlinkManager.ScatteredSkillCandidate) {
-        do {
-            try symlinkManager.adoptScatteredSkill(candidate, skillsRootURL: skillsRootURL)
-            reload()
-        } catch {
-            lastErrorMessage = error.localizedDescription
-            reload()
-        }
-    }
-
-    public func adoptAllNonConflictingScatteredSkills() {
-        var errors: [String] = []
-        for candidate in scatteredSkills where !candidate.alreadyExistsInSuggestedGroup {
-            do {
-                try symlinkManager.adoptScatteredSkill(candidate, skillsRootURL: skillsRootURL)
-            } catch {
-                errors.append("\(candidate.directoryName): \(error.localizedDescription)")
-            }
-        }
-        reload()
-        if !errors.isEmpty {
-            lastErrorMessage = errors.joined(separator: "\n")
         }
     }
 

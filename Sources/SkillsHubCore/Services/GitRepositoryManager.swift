@@ -44,7 +44,7 @@ public struct GitRepositoryManager: Sendable {
     public let repositoryURL: URL
 
     public init(
-        repositoryURL: URL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("my-skills", isDirectory: true)
+        repositoryURL: URL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".my-skills", isDirectory: true)
     ) {
         self.repositoryURL = repositoryURL
     }

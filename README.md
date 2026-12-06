@@ -8,28 +8,62 @@
 
 1. **无状态架构（Stateless）**
    - 不自建开关状态数据库，所有启用/冲突状态均通过文件系统 `lstat` / `readlink` 实时读取。
-   - 与终端命令（`ln -s`、`~/my-skills/sync-skills.sh`）100% 互通。
+   - 与终端命令（`ln -s`）100% 互通。
 2. **多智能体全局软链接管理**
-   - 统一扫描 `~/my-skills/<group>/<skill_name>/SKILL.md`（支持自定义源目录）。
+   - 统一扫描 `~/.my-skills/<group>/<skill_name>/SKILL.md`（支持在「环境与设置」中自定义源目录）。
    - 支持一键切换与按分类批量启用/关闭以下全局目标：
      - **Claude Code**：`~/.claude/skills`
      - **Codex**：`~/.codex/skills`（自动忽略系统内置 `.system` 目录）
      - **Pi Agent**：`~/.pi/agent/skills`
      - **Antigravity**：`~/.agents/skills`
    - **安全保护**：取消启用前严格校验目标为软链接，**严禁删除任何实体目录**；存在同名实体目录时标黄提示「实体目录冲突」并提供 Finder 跳转。
-3. **散落 Skill 自动发现与一键纳管**
-   - 自动巡检 4 个全局 Agent 目录中尚未归档的实体 Skill 目录，支持一键归档移入源仓库并在原位补齐软链接。
-4. **项目级挂载与 Git 保护**
+3. **项目级挂载与 Git 保护**
    - 支持通过选择器或拖拽添加本地项目，挂载至 `<project>/.agents/skills/<skill_name>`。
    - 若 `<project>/.claude/skills` 不存在，自动创建兼容软链 `../.agents/skills`。
    - 支持一键写入 `<project>/.git/info/exclude`（追加 `.agents/skills` 与 `.claude/skills`）。
-5. **官方内置插件开关与仓库 Git 同步**
+4. **官方内置插件开关与仓库 Git 同步**
    - 安全读写 `~/.codex/config.toml`（保留原有注释与配置）与 `~/.claude/settings.json` 中的官方插件开关。
-   - 内置 `~/my-skills/` Git 状态查看、初始化、全部暂存 Commit 与 Push；支持新机器引导与 `git clone` 恢复。
-6. **原生界面与实时同步**
+   - 内置 `~/.my-skills/` Git 状态查看、初始化、全部暂存 Commit 与 Push；支持新机器引导与 `git clone` 恢复。
+5. **原生界面与实时同步**
    - 三栏 `NavigationSplitView` 主窗口 + `MenuBarExtra` 菜单栏常驻快捷入口。
    - 基于 `DispatchSource` 的实时目录监听（防抖刷新）。
    - 内置原生 `SKILL.md` 富文本 Markdown 渲染（支持标题、列表、引用、代码块一键复制、GFM 表格及源码切换）。
+
+---
+
+## 首次使用与旧 Skill 归档操作说明
+
+### 1. 仓库目录规范
+
+默认统一源仓库路径为 `~/.my-skills/`，按两级目录组织：
+
+```text
+~/.my-skills/
+├── claude/
+│   └── session-to-obsidian/
+│       └── SKILL.md
+├── lark/
+│   └── lark-doc/
+│       └── SKILL.md
+└── agents/
+    └── find-skills/
+        └── SKILL.md
+```
+
+### 2. 迁移此前散落在各 Agent 目录的旧 Skill
+
+如果此前在 `~/.claude/skills/`、`~/.codex/skills/`、`~/.pi/agent/skills/` 或 `~/.agents/skills/` 中已经直接存放了实体 Skill 文件夹，建议按如下步骤归档：
+
+1. 将各 Agent 目录中的实体 Skill 文件夹移动到 `~/.my-skills/<分类>/` 下（例如：`mv ~/.claude/skills/my-skill ~/.my-skills/claude/`）。
+2. 注意保留 Codex 系统内置目录 `~/.codex/skills/.system/`，**不要移动它**。
+3. 打开 **Skills Hub**，在对应 Skill 的开关中启用目标 Agent，App 会自动在对应目录生成指向 `~/.my-skills/...` 的平铺软链接。
+4. 如果某 Agent 目录下仍残留同名实体文件夹，App 会标黄提示**「实体目录冲突」**并锁定开关，点击「在 Finder 中打开」核对并移走实体目录后即可正常切换。
+
+### 3. 新机器开箱
+
+- 如果本机已有放在其他路径（如 iCloud 或原有 `~/my-skills/`）的仓库，可在引导页或「环境与设置」中点击**「选择已有目录」**直接切换。
+- 如果已托管到远端 Git 仓库，可点击**「从 Git 克隆」**一键拉取恢复。
+- 如果是全新环境，点击**「创建默认仓库」**即可生成 `~/.my-skills/agents/hello-skill/SKILL.md` 起步示例。
 
 ---
 

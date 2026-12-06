@@ -124,10 +124,6 @@ struct SidebarView: View {
                             Image(systemName: "exclamationmark.triangle.fill")
                                 .font(.caption)
                                 .foregroundStyle(.orange)
-                        } else if !store.scatteredSkills.isEmpty {
-                            Text("\(store.scatteredSkills.count)")
-                                .font(.caption)
-                                .foregroundStyle(.orange)
                         }
                     }
                 } icon: {

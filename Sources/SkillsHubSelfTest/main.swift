@@ -367,7 +367,7 @@ func runOnboardingAndSettingsTests() throws {
 
     let fakeHome = tempRoot.appendingPathComponent("home", isDirectory: true)
     let settings = AppSettingsStore(userDefaults: defaults, homeDirectory: fakeHome)
-    try assertEqual(settings.skillsRootURL.path, fakeHome.appendingPathComponent("my-skills").path, "default skillsRootURL")
+    try assertEqual(settings.skillsRootURL.path, fakeHome.appendingPathComponent(".my-skills").path, "default skillsRootURL")
 
     let customRoot = tempRoot.appendingPathComponent("custom-skills", isDirectory: true)
     settings.skillsRootURL = customRoot
@@ -407,50 +407,6 @@ func runOnboardingAndSettingsTests() throws {
     print("PASS: runOnboardingAndSettingsTests")
 }
 
-func runScatteredSkillAdoptionTests() throws {
-    let fm = FileManager.default
-    let tempRoot = fm.temporaryDirectory
-        .appendingPathComponent("SkillsHubAdoptionTests-\(UUID().uuidString)", isDirectory: true)
-    defer { try? fm.removeItem(at: tempRoot) }
-
-    let skillsRoot = tempRoot.appendingPathComponent("my-skills", isDirectory: true)
-    let codexSkills = tempRoot.appendingPathComponent(".codex/skills", isDirectory: true)
-    let systemDir = codexSkills.appendingPathComponent(".system/built-in", isDirectory: true)
-    let scatteredDir = codexSkills.appendingPathComponent("legacy-skill", isDirectory: true)
-
-    try fm.createDirectory(at: systemDir, withIntermediateDirectories: true)
-    try fm.createDirectory(at: scatteredDir, withIntermediateDirectories: true)
-    try "# Legacy".write(to: scatteredDir.appendingPathComponent("SKILL.md"), atomically: true, encoding: .utf8)
-
-    let target = AgentTarget(
-        id: "codex",
-        displayName: "Codex",
-        shortLabel: "X",
-        skillsDirectoryURL: codexSkills,
-        ignoredEntryNames: [".system"]
-    )
-
-    let manager = SymlinkManager()
-    let candidates = manager.scanScatteredSkills(in: [target], skillsRootURL: skillsRoot)
-    try assertEqual(candidates.count, 1, "should detect 1 scattered skill and ignore .system")
-    try assertEqual(candidates[0].directoryName, "legacy-skill", "detected skill name")
-    try assertEqual(candidates[0].alreadyExistsInSuggestedGroup, false, "not yet in hub")
-
-    try manager.adoptScatteredSkill(candidates[0], skillsRootURL: skillsRoot)
-
-    let adoptedDir = skillsRoot.appendingPathComponent("codex/legacy-skill", isDirectory: true)
-    try assertTrue(fm.fileExists(atPath: adoptedDir.appendingPathComponent("SKILL.md").path), "skill moved into hub")
-
-    let scanAfter = try SkillScanner(rootURL: skillsRoot).scan()
-    try assertEqual(scanAfter.skills.count, 1, "adopted skill scanned in hub")
-    try assertEqual(manager.status(for: scanAfter.skills[0], in: target), .linked, "original location replaced with symlink")
-
-    let remaining = manager.scanScatteredSkills(in: [target], skillsRootURL: skillsRoot)
-    try assertEqual(remaining.count, 0, "no scattered skills left after adoption")
-
-    print("PASS: runScatteredSkillAdoptionTests")
-}
-
 do {
     try runScannerTests()
     try runSymlinkTests()
@@ -459,7 +415,6 @@ do {
     try runPluginConfigTests()
     try runGitRepositoryTests()
     try runOnboardingAndSettingsTests()
-    try runScatteredSkillAdoptionTests()
     print("ALL TESTS PASSED")
 } catch {
     fputs("TEST FAILED: \(error)\n", stderr)

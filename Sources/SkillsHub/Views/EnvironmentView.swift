@@ -90,64 +90,6 @@ struct EnvironmentListView: View {
                 configFileRow(title: "Codex (config.toml)", url: store.codexConfigURL)
                 configFileRow(title: "Claude Code (settings.json)", url: store.claudeSettingsURL)
             }
-
-            Section {
-                if store.scatteredSkills.isEmpty {
-                    Text("未检测到散落的未归档实体 Skill 目录")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                } else {
-                    ForEach(store.scatteredSkills) { candidate in
-                        HStack(spacing: 10) {
-                            Image(systemName: candidate.alreadyExistsInSuggestedGroup ? "exclamationmark.triangle.fill" : "tray.and.arrow.down")
-                                .foregroundStyle(candidate.alreadyExistsInSuggestedGroup ? .orange : .accentColor)
-
-                            VStack(alignment: .leading, spacing: 2) {
-                                HStack(spacing: 6) {
-                                    Text(candidate.directoryName)
-                                        .font(.headline)
-                                    Text("来自 \(candidate.agentTarget.displayName)")
-                                        .font(.caption2)
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 1)
-                                        .background(.quaternary, in: Capsule())
-                                }
-                                Text("将归档至 \(candidate.suggestedGroup)/\(candidate.directoryName) 并原位替换为软链")
-                                    .font(.caption2)
-                                    .foregroundStyle(.secondary)
-                            }
-
-                            Spacer()
-
-                            if candidate.alreadyExistsInSuggestedGroup {
-                                Button("Finder") {
-                                    store.revealInFinder(candidate.sourceEntityURL)
-                                }
-                                .controlSize(.small)
-                            } else {
-                                Button("一键纳管") {
-                                    store.adoptScatteredSkill(candidate)
-                                }
-                                .buttonStyle(.borderedProminent)
-                                .controlSize(.small)
-                            }
-                        }
-                        .padding(.vertical, 2)
-                    }
-                }
-            } header: {
-                HStack {
-                    Text("待纳管散落 Skill（\(store.scatteredSkills.count)）")
-                    Spacer()
-                    let adoptableCount = store.scatteredSkills.filter { !$0.alreadyExistsInSuggestedGroup }.count
-                    if adoptableCount > 0 {
-                        Button("全部纳管 (\(adoptableCount))") {
-                            store.adoptAllNonConflictingScatteredSkills()
-                        }
-                        .controlSize(.small)
-                    }
-                }
-            }
         }
         .navigationTitle("环境与设置")
         .toolbar {
@@ -238,11 +180,12 @@ struct EnvironmentDetailView: View {
                 Divider()
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("迁移建议")
+                    Text("旧 Skill 归档与多机迁移操作说明")
                         .font(.headline)
-                    Text("1. 将 ~/my-skills/ 托管到私有 Git 仓库（可在「仓库 Git」页面一键 Commit / Push）。")
-                    Text("2. 换新 Mac 后，点击「从 Git 克隆」拉取仓库，即可直接恢复全部 Skill 与分类结构。")
-                    Text("3. 未安装的 Agent 目录可在左侧列表点击「初始化」，或在启用首个 Skill 时自动创建。")
+                    Text("1. 统一仓库目录结构为 ~/.my-skills/<group>/<skill_name>/SKILL.md（其中 <group> 可按 claude、codex、lark 等自行分类）。")
+                    Text("2. 若此前已在 ~/.claude/skills、~/.codex/skills 等目录中存在实体 Skill 文件夹，请先将其移动到 ~/.my-skills/<group>/ 下，再在 Skills Hub 中打开对应智能体开关即可生成软链接。")
+                    Text("3. 若切换开关时提示「实体目录冲突」，说明目标位置仍保留有未迁移的实体文件夹（App 不会自动删除），请点击「在 Finder 中打开」核对并移走后再启用。")
+                    Text("4. 多机同步：可将 ~/.my-skills/ 托管到私有 Git 仓库；在新 Mac 上点击「从 Git 克隆」拉取仓库即可恢复。")
                 }
                 .font(.callout)
                 .foregroundStyle(.secondary)

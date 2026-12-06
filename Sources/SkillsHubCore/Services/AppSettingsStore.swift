@@ -15,7 +15,7 @@ public final class AppSettingsStore: @unchecked Sendable {
     }
 
     public var defaultSkillsRootURL: URL {
-        homeDirectory.appendingPathComponent("my-skills", isDirectory: true).standardizedFileURL
+        homeDirectory.appendingPathComponent(".my-skills", isDirectory: true).standardizedFileURL
     }
 
     public var skillsRootURL: URL {
