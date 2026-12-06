@@ -4,7 +4,7 @@ import Foundation
 public struct SkillScanner: Sendable {
     public let rootURL: URL
 
-    public init(rootURL: URL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".my-skills", isDirectory: true)) {
+    public init(rootURL: URL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("skills", isDirectory: true)) {
         self.rootURL = rootURL
     }
 

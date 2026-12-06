@@ -72,7 +72,7 @@ struct SkillListView: View {
                 } label: {
                     Label("刷新", systemImage: "arrow.clockwise")
                 }
-                .help("重新扫描 ~/.my-skills/ 与软链接状态")
+                .help("重新扫描 ~/skills/ 与软链接状态")
             }
         }
         .overlay {

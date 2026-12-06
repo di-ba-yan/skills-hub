@@ -12,7 +12,7 @@ struct GitChangesListView: View {
                 ContentUnavailableView {
                     Label("尚未初始化 Git 仓库", systemImage: "arrow.triangle.branch")
                 } description: {
-                    Text("~/.my-skills/ 当前不是 Git 仓库")
+                    Text("~/skills/ 当前不是 Git 仓库")
                 } actions: {
                     Button("初始化 Git 仓库 (git init)") {
                         store.initializeGitRepository()
@@ -65,7 +65,7 @@ struct GitActionsDetailView: View {
 
         VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("~/.my-skills/ 仓库状态")
+                Text("~/skills/ 仓库状态")
                     .font(.title2.bold())
 
                 if snapshot.isGitRepository {

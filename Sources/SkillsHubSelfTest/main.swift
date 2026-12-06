@@ -367,7 +367,7 @@ func runOnboardingAndSettingsTests() throws {
 
     let fakeHome = tempRoot.appendingPathComponent("home", isDirectory: true)
     let settings = AppSettingsStore(userDefaults: defaults, homeDirectory: fakeHome)
-    try assertEqual(settings.skillsRootURL.path, fakeHome.appendingPathComponent(".my-skills").path, "default skillsRootURL")
+    try assertEqual(settings.skillsRootURL.path, fakeHome.appendingPathComponent("skills").path, "default skillsRootURL")
 
     let customRoot = tempRoot.appendingPathComponent("custom-skills", isDirectory: true)
     settings.skillsRootURL = customRoot
