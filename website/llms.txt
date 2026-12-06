@@ -1,0 +1,24 @@
+# Skills Hub
+
+> Native SwiftUI macOS application (macOS 14.0+) for unifying AI coding agent skills across Claude Code, Codex, Pi Agent, Antigravity, OpenCode, Gemini CLI, GitHub Copilot, WorkBuddy, Qoder, and custom agents using a Single Source of Truth (SSOT) and flat symbolic links.
+
+- Official Website: https://skills.ninthfeast.com/
+- English Version: https://skills.ninthfeast.com/en/
+- Download (macOS App): https://static.ninthfeast.com/app/SkillsHub.zip
+- Open Source Repository: https://github.com/di-ba-yan/skills-hub.git
+- Author: lhqs (lhqs.gu@gmail.com)
+- Platform: macOS 14.0+ (Apple Silicon & Intel, Swift 6.0+, zero third-party dependencies)
+
+## Core Architecture
+
+- **Stateless Filesystem Design**: No local toggle database. All link states (`linked`, `linkedElsewhere`, `conflictEntity`, `notLinked`) are read directly via `lstat` and `readlink`, remaining 100% interoperable with `ln -s` in the terminal.
+- **Single Source of Truth (SSOT)**: Skills are organized in `~/skills/<group>/<skill_name>/SKILL.md` and symlinked flatly to each agent directory.
+- **Entity Directory Protection**: Before unlinking, Skills Hub strictly verifies `S_IFLNK` and never deletes real directories. Conflicting entity directories are flagged in yellow with Finder reveal.
+- **Project-Level Mounting**: Mount skills into `<project>/.agents/skills/<skill_name>`, auto-create `.claude/skills -> ../.agents/skills` compatibility symlink, and optionally append ignores to `<project>/.git/info/exclude`.
+- **Built-in Skill Registry & Git Sync**: Browse `skills.sh` leaderboards (All Time / Trending 24h / Hot), preview remote `SKILL.md`, install via `git clone --depth 1` into `~/skills/`, manage official plugins in `~/.codex/config.toml` and `~/.claude/settings.json`, and sync `~/skills/` with Git.
+
+## Documentation & Resources
+
+- [Full Technical Specification (GEO)](https://skills.ninthfeast.com/llms-full.txt): Complete architecture, supported agent paths, comparison matrix, and FAQ.
+- [Chinese Landing Page](https://skills.ninthfeast.com/): Primary product page in Simplified Chinese.
+- [English Landing Page](https://skills.ninthfeast.com/en/): Product page in English.

@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skills Hub — Native macOS Manager for AI Coding Agent Skills</title>
+  <meta name="description" content="Skills Hub is a native SwiftUI macOS application (macOS 14.0+) that uses a Single Source of Truth (SSOT) and stateless flat symlinks to unify AI coding agent skills across Claude Code, Codex, Antigravity, Gemini CLI, OpenCode, and GitHub Copilot.">
+  <meta name="keywords" content="Skills Hub, AI Agent Skills, Claude Code Skills, Codex Skills, Antigravity Skills, Gemini CLI Skills, macOS SwiftUI, SSOT, Symlink Manager, SKILL.md, skills.sh">
+  <meta name="author" content="lhqs (lhqs.gu@gmail.com)">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="theme-color" content="#050507">
+
+  <link rel="canonical" href="https://skills.ninthfeast.com/en/">
+  <link rel="alternate" hreflang="zh-CN" href="https://skills.ninthfeast.com/">
+  <link rel="alternate" hreflang="en" href="https://skills.ninthfeast.com/en/">
+  <link rel="alternate" hreflang="x-default" href="https://skills.ninthfeast.com/">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Skills Hub">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:url" content="https://skills.ninthfeast.com/en/">
+  <meta property="og:title" content="Skills Hub — Native macOS Manager for AI Coding Agent Skills">
+  <meta property="og:description" content="Single Source of Truth at ~/skills/ + stateless flat symlinks. Unify Claude Code, Codex, Antigravity, Gemini CLI, OpenCode, Copilot, and project-level mounts.">
+  <meta property="og:image" content="https://skills.ninthfeast.com/assets/app-icon.png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta property="og:image:alt" content="Skills Hub macOS App Icon">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Skills Hub — Native macOS Manager for AI Coding Agent Skills">
+  <meta name="twitter:description" content="Unify AI coding agent skills via SSOT and stateless flat symlinks on macOS 14.0+.">
+  <meta name="twitter:image" content="https://skills.ninthfeast.com/assets/app-icon.png">
+
+  <link rel="stylesheet" href="/assets/styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://skills.ninthfeast.com/en/#website",
+        "url": "https://skills.ninthfeast.com/en/",
+        "name": "Skills Hub",
+        "inLanguage": "en",
+        "publisher": { "@id": "https://skills.ninthfeast.com/#author" }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://skills.ninthfeast.com/#author",
+        "name": "lhqs",
+        "email": "mailto:lhqs.gu@gmail.com",
+        "url": "https://skills.ninthfeast.com/"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://skills.ninthfeast.com/#app",
+        "name": "Skills Hub",
+        "alternateName": "SkillsHub",
+        "url": "https://skills.ninthfeast.com/en/",
+        "image": "https://skills.ninthfeast.com/assets/app-icon.png",
+        "description": "A native SwiftUI macOS application (macOS 14.0+) that uses a Single Source of Truth (SSOT) and stateless flat symlinks to manage AI coding agent skills, project-level mounts, and official plugin toggles.",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "macOS 14.0+",
+        "softwareRequirements": "macOS 14.0+, Swift 6.0+",
+        "programmingLanguage": "Swift",
+        "inLanguage": ["en", "zh-CN"],
+        "author": { "@id": "https://skills.ninthfeast.com/#author" },
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "featureList": [
+          "Stateless filesystem architecture via lstat and readlink, 100% compatible with ln -s",
+          "Supports Claude Code, Codex, Pi Agent, Antigravity, OpenCode, Gemini CLI, GitHub Copilot, WorkBuddy, Qoder, and custom agents",
+          "Entity directory conflict protection and Codex .system directory safeguard",
+          "Project-level mounts (.agents/skills & .claude/skills symlink) with .git/info/exclude integration",
+          "Built-in skills.sh registry browser, SKILL.md preview, and git clone --depth 1 installer",
+          "Official plugin toggles (~/.codex/config.toml & ~/.claude/settings.json) and ~/skills/ Git sync",
+          "DispatchSource real-time directory watcher and MenuBarExtra quick toggles"
+        ],
+        "downloadUrl": "https://static.ninthfeast.com/app/SkillsHub.zip",
+        "codeRepository": "https://github.com/di-ba-yan/skills-hub.git",
+        "isAccessibleForFree": true
+      },
+      {
+        "@type": "HowTo",
+        "name": "How to Unify AI Coding Agent Skills with Skills Hub",
+        "description": "Set up a Single Source of Truth at ~/skills/ and distribute flat symlinks to all AI coding agents on macOS in three steps.",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "Download or build SkillsHub.app",
+            "text": "Download the prebuilt bundle from https://static.ninthfeast.com/app/SkillsHub.zip, or clone https://github.com/di-ba-yan/skills-hub.git on macOS 14.0+ and run make run."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "Establish your ~/skills/ SSOT repository",
+            "text": "Create a default repository, pick an existing iCloud/Git folder, or copy the built-in AI Agent Migration Prompt to archive scattered skills into ~/skills/<group>/<skill_name>/."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "Toggle global or project-level symlinks",
+            "text": "Enable target agents or projects from the 3-column window or menu bar popover; Skills Hub creates flat symlinks and watches filesystem changes in real time."
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can Skills Hub accidentally delete my existing skill folders?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Before removing any link, Skills Hub verifies S_IFLNK via lstat and never deletes physical directories. If a real folder exists at the target path, it flags an Entity Conflict in yellow, locks the toggle, and lets you reveal it in Finder."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is Codex's built-in ~/.codex/skills/.system directory safe?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Both SymlinkManager and SkillScanner explicitly ignore and protect .system so it is never moved, overwritten, or removed."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will manual ln -s commands in my terminal conflict with Skills Hub?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Not at all. Skills Hub is stateless and inspects the filesystem directly via lstat and readlink with DispatchSource watchers, making it 100% interoperable with terminal ln -s workflows."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will project-level mounting pollute my team's .gitignore?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Skills Hub can append .agents/skills and .claude/skills to <project>/.git/info/exclude locally without touching shared .gitignore files."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="/en/">
+        <img src="/assets/app-icon.png" alt="Skills Hub" width="26" height="26">
+        <span>Skills Hub</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#architecture">Architecture</a>
+        <a href="#agents">Agents</a>
+        <a href="#comparison">Comparison</a>
+        <a href="#quickstart">Quickstart</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="lang-link" href="/" hreflang="zh-CN" lang="zh-CN">中文</a>
+        <a class="lang-link" href="https://github.com/di-ba-yan/skills-hub" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="btn btn-primary btn-sm" href="https://static.ninthfeast.com/app/SkillsHub.zip">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero">
+      <div class="container">
+        <div class="hero-eyebrow">
+          <span class="pulse" aria-hidden="true"></span>
+          <span>macOS 14.0+ · Native SwiftUI · Open Source</span>
+        </div>
+
+        <h1>One Single Source of Truth.<br>Every AI Coding Agent.</h1>
+
+        <p class="hero-lead">
+          <strong>Skills Hub</strong> keeps all your skills in <code>~/skills/</code> and distributes stateless flat symlinks across
+          Claude Code, Codex, Antigravity, Gemini CLI, OpenCode, GitHub Copilot, and custom agents.
+        </p>
+
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="https://static.ninthfeast.com/app/SkillsHub.zip">Download SkillsHub.zip</a>
+          <a class="btn btn-ghost" href="https://github.com/di-ba-yan/skills-hub" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        </div>
+
+        <div class="showcase-wrap" role="region" aria-label="Skills Hub Interactive Preview">
+          <div class="mac-window">
+            <div class="mac-titlebar">
+              <div class="traffic-lights" aria-hidden="true">
+                <span class="tl-r"></span>
+                <span class="tl-y"></span>
+                <span class="tl-g"></span>
+              </div>
+              <div class="segmented-control" role="tablist" aria-label="Feature Views">
+                <button class="seg-btn active" role="tab" aria-selected="true" data-tab="global">Global Symlinks</button>
+                <button class="seg-btn" role="tab" aria-selected="false" data-tab="project">Project Mounts</button>
+                <button class="seg-btn" role="tab" aria-selected="false" data-tab="registry">skills.sh</button>
+                <button class="seg-btn" role="tab" aria-selected="false" data-tab="plugins">Plugins &amp; Git</button>
+              </div>
+              <div class="mac-path">~/skills/</div>
+            </div>
+
+            <div class="mac-body">
+              <aside class="mac-sidebar" aria-label="Sidebar">
+                <div class="mac-section-label">Groups</div>
+                <div class="mac-nav-item active"><span>All Skills</span><span>18</span></div>
+                <div class="mac-nav-item"><span>agents/</span><span>7</span></div>
+                <div class="mac-nav-item"><span>claude/</span><span>6</span></div>
+                <div class="mac-nav-item"><span>lark/</span><span>5</span></div>
+                <div class="mac-section-label">Workspace</div>
+                <div class="mac-nav-item"><span>Projects</span><span>4</span></div>
+                <div class="mac-nav-item"><span>Registry</span><span>Hot</span></div>
+                <div class="mac-nav-item"><span>Official Plugins</span><span>2</span></div>
+                <div class="mac-nav-item"><span>Git &amp; Env</span><span>✓</span></div>
+              </aside>
+
+              <div class="mac-list" aria-label="Skill List">
+                <div class="mac-skill-item active">
+                  <div class="mac-skill-name"><span>find-skills</span><span class="dot-live"></span></div>
+                  <div class="mac-skill-meta">agents · 5 agents linked</div>
+                </div>
+                <div class="mac-skill-item">
+                  <div class="mac-skill-name"><span>session-to-obsidian</span><span class="dot-live"></span></div>
+                  <div class="mac-skill-meta">claude · 3 agents linked</div>
+                </div>
+                <div class="mac-skill-item">
+                  <div class="mac-skill-name"><span>lark-doc</span><span class="dot-warn"></span></div>
+                  <div class="mac-skill-meta">lark · 1 entity conflict</div>
+                </div>
+              </div>
+
+              <div class="mac-detail">
+                <div class="detail-panel active" data-panel="global">
+                  <div class="detail-top">
+                    <h3>find-skills</h3>
+                    <code>~/skills/agents/find-skills/SKILL.md</code>
+                  </div>
+                  <div class="switch-grid">
+                    <div class="switch-row interactive" role="switch" aria-checked="true" data-state="on" data-path="~/.claude/skills/find-skills">
+                      <div class="switch-info"><strong>Claude Code</strong><small>~/.claude/skills</small></div>
+                      <span class="mac-switch" aria-hidden="true"></span>
+                    </div>
+                    <div class="switch-row interactive" role="switch" aria-checked="true" data-state="on" data-path="~/.codex/skills/find-skills">
+                      <div class="switch-info"><strong>Codex (.system safe)</strong><small>~/.codex/skills</small></div>
+                      <span class="mac-switch" aria-hidden="true"></span>
+                    </div>
+                    <div class="switch-row interactive" role="switch" aria-checked="true" data-state="on" data-path="~/.agents/skills/find-skills">
+                      <div class="switch-info"><strong>Antigravity</strong><small>~/.agents/skills</small></div>
+                      <span class="mac-switch" aria-hidden="true"></span>
+                    </div>
+                    <div class="switch-row interactive" role="switch" aria-checked="true" data-state="on" data-path="~/.gemini/skills/find-skills">
+                      <div class="switch-info"><strong>Gemini CLI</strong><small>~/.gemini/skills</small></div>
+                      <span class="mac-switch" aria-hidden="true"></span>
+                    </div>
+                    <div class="switch-row">
+                      <div class="switch-info"><strong>OpenCode</strong><small>~/.config/opencode/skills</small></div>
+                      <span class="conflict-tag">Conflict</span>
+                    </div>
+                    <div class="switch-row interactive" role="switch" aria-checked="false" data-state="off" data-path="~/.copilot/skills/find-skills">
+                      <div class="switch-info"><strong>GitHub Copilot</strong><small>~/.copilot/skills</small></div>
+                      <span class="mac-switch" aria-hidden="true"></span>
+                    </div>
+                  </div>
+                  <div class="mac-statusbar">
+                    <span id="live-lstat-readout">lstat(~/.agents/skills/find-skills) -&gt; S_IFLNK -&gt; ~/skills/agents/find-skills</span>
+                    <span>Click switches</span>
+                  </div>
+                </div>
+
+                <div class="detail-panel" data-panel="project">
+                  <div class="detail-top">
+                    <h3>Project Mount · skills-hub</h3>
+                    <code>&lt;project&gt;/.agents/skills/</code>
+                  </div>
+                  <div class="switch-grid">
+                    <div class="switch-row" data-state="on">
+                      <div class="switch-info"><strong>Primary Mount</strong><small>.agents/skills/find-skills</small></div>
+                      <span class="mac-switch" aria-hidden="true"></span>
+                    </div>
+                    <div class="switch-row" data-state="on">
+                      <div class="switch-info"><strong>Claude Compat Link</strong><small>.claude/skills -&gt; ../.agents/skills</small></div>
+                      <span class="mac-switch" aria-hidden="true"></span>
+                    </div>
+                  </div>
+                  <div class="mac-statusbar">
+                    <span>Appended to .git/info/exclude locally — zero .gitignore pollution</span>
+                    <span>SSOT</span>
+                  </div>
+                </div>
+
+                <div class="detail-panel" data-panel="registry">
+                  <div class="detail-top">
+                    <h3>Skill Registry · skills.sh</h3>
+                    <code>All Time / Trending (24h) / Hot</code>
+                  </div>
+                  <div class="switch-grid">
+                    <div class="switch-row" data-state="on">
+                      <div class="switch-info"><strong>Remote SKILL.md Preview</strong><small>Native Markdown &amp; GFM tables</small></div>
+                      <span class="mac-switch" aria-hidden="true"></span>
+                    </div>
+                    <div class="switch-row" data-state="on">
+                      <div class="switch-info"><strong>git clone --depth 1</strong><small>Installs to ~/skills/&lt;group&gt;/</small></div>
+                      <span class="mac-switch" aria-hidden="true"></span>
+                    </div>
+                  </div>
+                  <div class="mac-statusbar">
+                    <span>Strict SSOT: lands in ~/skills/ and links to any enabled agent</span>
+                    <span>skills.sh</span>
+                  </div>
+                </div>
+
+                <div class="detail-panel" data-panel="plugins">
+                  <div class="detail-top">
+                    <h3>Official Plugins &amp; Git Sync</h3>
+                    <code>Safe TOML / JSON Updates</code>
+                  </div>
+                  <div class="switch-grid">
+                    <div class="switch-row" data-state="on">
+                      <div class="switch-info"><strong>Codex Plugins</strong><small>~/.codex/config.toml (comments kept)</small></div>
+                      <span class="mac-switch" aria-hidden="true"></span>
+                    </div>
+                    <div class="switch-row" data-state="on">
+                      <div class="switch-info"><strong>Claude Plugins</strong><small>~/.claude/settings.json</small></div>
+                      <span class="mac-switch" aria-hidden="true"></span>
+                    </div>
+                  </div>
+                  <div class="mac-statusbar">
+                    <span>Built-in git init / commit / push and new-machine git clone restore</span>
+                    <span>Git Ready</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-label">Architecture</div>
+          <h2>Restrained, Stateless, and Safe by Construction</h2>
+          <p>No proprietary databases or fragile sync daemons—built directly on POSIX filesystem primitives and native SwiftUI.</p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card span-7">
+            <div>
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              </div>
+              <h3>Stateless Symlink Engine</h3>
+              <p>Reads live link status directly via <code>lstat</code> and <code>readlink</code>, backed by debounced <code>DispatchSource</code> watchers—100% interoperable with <code>ln -s</code> in your terminal.</p>
+            </div>
+            <div class="bento-mono-box">
+              <div>~/skills/<span class="hl">agents/find-skills</span>/SKILL.md</div>
+              <div>&nbsp;&nbsp;├── ~/.claude/skills/find-skills <span class="hl">→ linked</span></div>
+              <div>&nbsp;&nbsp;├── ~/.codex/skills/find-skills &nbsp;<span class="hl">→ linked (.system protected)</span></div>
+              <div>&nbsp;&nbsp;└── ~/.agents/skills/find-skills <span class="hl">→ linked</span></div>
+            </div>
+          </article>
+
+          <article class="bento-card span-5">
+            <div>
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <h3>Zero Real-Directory Deletion</h3>
+              <p>Verifies <code>S_IFLNK</code> before unlinking and never deletes physical folders. Real-directory collisions are flagged in yellow, locked, and revealable in Finder.</p>
+            </div>
+            <div class="bento-mono-box">
+              <div>if st_mode &amp; S_IFMT != S_IFLNK &#123;</div>
+              <div>&nbsp;&nbsp;return .conflictEntity <span class="hl">// never delete real dirs</span></div>
+              <div>&#125;</div>
+            </div>
+          </article>
+
+          <article class="bento-card span-4">
+            <div>
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <h3>Project-Level Mounting</h3>
+              <p>Mount to <code>&lt;project&gt;/.agents/skills/</code> with automatic <code>.claude/skills</code> compatibility symlinks and one-click <code>.git/info/exclude</code> updates.</p>
+            </div>
+          </article>
+
+          <article class="bento-card span-4">
+            <div>
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </div>
+              <h3>skills.sh Registry &amp; Preview</h3>
+              <p>Browse All Time, Trending (24h), and Hot leaderboards, preview remote <code>SKILL.md</code> with GFM tables, and install via <code>git clone --depth 1</code>.</p>
+            </div>
+          </article>
+
+          <article class="bento-card span-4">
+            <div>
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              </div>
+              <h3>Official Plugins &amp; Git Sync</h3>
+              <p>Safely edit <code>~/.codex/config.toml</code> (preserving comments) and <code>~/.claude/settings.json</code>, plus built-in Git commit, push, and clone recovery.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="agents" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-label">Ecosystem</div>
+          <h2>Write Once, Sync Across 9+ AI Agents</h2>
+          <p>Pre-configured for major CLI and IDE agents, with full support for toggling visibility or adding custom target paths.</p>
+        </div>
+
+        <div class="hairline-grid">
+          <div class="hairline-cell">
+            <div class="cell-head"><strong>Claude Code</strong><span class="cell-tag">Built-in</span></div>
+            <code>~/.claude/skills</code>
+            <p>Global symlinks, project compat links, and official plugin toggles.</p>
+          </div>
+          <div class="hairline-cell">
+            <div class="cell-head"><strong>Codex</strong><span class="cell-tag">Built-in</span></div>
+            <code>~/.codex/skills</code>
+            <p>Protects <code>.system</code> built-ins and updates <code>config.toml</code> safely.</p>
+          </div>
+          <div class="hairline-cell">
+            <div class="cell-head"><strong>Antigravity</strong><span class="cell-tag">Built-in</span></div>
+            <code>~/.agents/skills</code>
+            <p>Aligned with both global and project-level <code>.agents/skills</code>.</p>
+          </div>
+          <div class="hairline-cell">
+            <div class="cell-head"><strong>Gemini CLI</strong><span class="cell-tag">Built-in</span></div>
+            <code>~/.gemini/skills</code>
+            <p>Distribute curated SSOT skills directly to Gemini CLI.</p>
+          </div>
+          <div class="hairline-cell">
+            <div class="cell-head"><strong>OpenCode</strong><span class="cell-tag">Built-in</span></div>
+            <code>~/.config/opencode/skills</code>
+            <p>Seamless flat symlink management under XDG config paths.</p>
+          </div>
+          <div class="hairline-cell">
+            <div class="cell-head"><strong>GitHub Copilot</strong><span class="cell-tag">Built-in</span></div>
+            <code>~/.copilot/skills</code>
+            <p>Keep custom Copilot skills synchronized from <code>~/skills/</code>.</p>
+          </div>
+          <div class="hairline-cell">
+            <div class="cell-head"><strong>Pi Agent</strong><span class="cell-tag">Built-in</span></div>
+            <code>~/.pi/agent/skills</code>
+            <p>Direct symlink integration for Pi Agent skill discovery.</p>
+          </div>
+          <div class="hairline-cell">
+            <div class="cell-head"><strong>WorkBuddy</strong><span class="cell-tag">Built-in</span></div>
+            <code>~/.workbuddy/skills</code>
+            <p>Out-of-the-box support for WorkBuddy global skills.</p>
+          </div>
+          <div class="hairline-cell">
+            <div class="cell-head"><strong>Qoder &amp; Custom Agents</strong><span class="cell-tag">Extensible</span></div>
+            <code>~/.qoder/skills · Custom Paths</code>
+            <p>Includes Qoder and user-defined target directories.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="comparison" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-label">Comparison</div>
+          <h2>Why Single Source of Truth Wins</h2>
+          <p>How a stateless SSOT architecture compares to copying folders or maintaining ad-hoc shell scripts.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Dimension</th>
+                <th>Manual Copies</th>
+                <th>Ad-Hoc ln -s Scripts</th>
+                <th class="col-best">Skills Hub</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Sync Efficiency</td>
+                <td>Copy edits across 5–9 directories manually</td>
+                <td>Instant propagation, no visual overview</td>
+                <td class="col-best">Edit once in ~/skills/; live across all linked agents</td>
+              </tr>
+              <tr>
+                <td>Deletion &amp; Conflict Safety</td>
+                <td>Easy to overwrite diverging versions</td>
+                <td>rm mistakes can delete real folders or .system</td>
+                <td class="col-best">Strict S_IFLNK check, yellow conflict lock, zero real-dir deletion</td>
+              </tr>
+              <tr>
+                <td>Project Isolation</td>
+                <td>Risks committing personal skills to team repos</td>
+                <td>Manual mkdir and .git/info/exclude edits</td>
+                <td class="col-best">1-click mount + auto .claude symlink + git exclude</td>
+              </tr>
+              <tr>
+                <td>Discovery &amp; Backup</td>
+                <td>Scattered files; painful machine migration</td>
+                <td>No registry browser or Markdown preview</td>
+                <td class="col-best">Built-in skills.sh browser, GFM preview, and Git sync</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-label">Quickstart</div>
+          <h2>Download Directly or Build from Open-Source Repo</h2>
+          <p>Download <a href="https://static.ninthfeast.com/app/SkillsHub.zip" style="text-decoration: underline;">SkillsHub.zip</a> directly, or build from GitHub on macOS 14.0+ with Swift 6.0+.</p>
+        </div>
+
+        <div class="split-2">
+          <div class="terminal-card">
+            <div class="terminal-head">
+              <span class="terminal-title">1. Clone &amp; Build from GitHub</span>
+              <button class="copy-btn" type="button" data-copy-target="cmd-build-en" data-label="Copy" data-copied="Copied">Copy</button>
+            </div>
+            <div class="terminal-body">
+              <pre id="cmd-build-en"><code><span class="cmd-comment"># Clone open-source repository &amp; run tests</span>
+git clone https://github.com/di-ba-yan/skills-hub.git
+cd skills-hub &amp;&amp; make test
+
+<span class="cmd-comment"># Package dist/SkillsHub.app and launch, or install to /Applications</span>
+make run
+make install</code></pre>
+            </div>
+          </div>
+
+          <div class="terminal-card">
+            <div class="terminal-head">
+              <span class="terminal-title">2. AI Agent Migration Prompt</span>
+              <button class="copy-btn" type="button" data-copy-target="cmd-prompt-en" data-label="Copy Prompt" data-copied="Copied">Copy Prompt</button>
+            </div>
+            <div class="terminal-body">
+              <pre id="cmd-prompt-en"><code>Archive my scattered AI agent skills into ~/skills/&lt;group&gt;/&lt;skill_name&gt;/ and replace them with flat symlinks:
+1. Scan ~/.claude/skills, ~/.codex/skills (skip .system), ~/.pi/agent/skills, ~/.agents/skills, ~/.config/opencode/skills, ~/.gemini/skills, ~/.copilot/skills, ~/.workbuddy/skills, ~/.qoder/skills.
+2. Group folders containing SKILL.md under ~/skills/; never overwrite differing versions.
+3. Create ln -s symlinks back to ~/skills/ and show a migration plan before executing.</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-label">FAQ</div>
+          <h2>Frequently Asked Questions</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Can Skills Hub accidentally delete my existing skill folders?</summary>
+            <div class="faq-answer">
+              No. Before unlinking, <code>SymlinkManager</code> verifies <code>S_IFLNK</code> via <code>lstat</code> and never deletes physical directories. If a real folder exists at the target path, it marks an Entity Conflict in yellow, locks the toggle, and offers a Reveal in Finder button.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Is Codex's built-in ~/.codex/skills/.system directory safe?</summary>
+            <div class="faq-answer">
+              Yes. Both <code>SkillScanner</code> and <code>SymlinkManager</code> explicitly ignore and protect <code>.system</code> so it is never moved, overwritten, or removed.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Will manual ln -s commands in my terminal conflict with Skills Hub?</summary>
+            <div class="faq-answer">
+              Not at all. Skills Hub is stateless and inspects the filesystem directly via <code>lstat</code> and <code>readlink</code>, backed by <code>DispatchSource</code> file watchers—100% compatible with manual <code>ln -s</code> workflows.
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Will project-level mounting pollute my team's .gitignore?</summary>
+            <div class="faq-answer">
+              No. Skills Hub mounts into <code>&lt;project&gt;/.agents/skills/&lt;skill_name&gt;</code> (plus <code>.claude/skills -&gt; ../.agents/skills</code> when missing) and can append both paths to local <code>&lt;project&gt;/.git/info/exclude</code> without touching shared <code>.gitignore</code>.
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Skills Hub</strong> · Author: <a href="mailto:lhqs.gu@gmail.com">lhqs (lhqs.gu@gmail.com)</a>
+      </div>
+      <div class="footer-links">
+        <a href="https://static.ninthfeast.com/app/SkillsHub.zip">Download SkillsHub.zip</a>
+        <a href="https://github.com/di-ba-yan/skills-hub" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="/" hreflang="zh-CN">中文</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/llms-full.txt">llms-full.txt</a>
+        <a href="/sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

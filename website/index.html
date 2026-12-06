@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skills Hub — macOS 原生 AI Agent Skills 统一管理与软链接中心</title>
+  <meta name="description" content="Skills Hub 是一款纯原生 SwiftUI macOS 应用（macOS 14.0+），通过单一事实来源（SSOT）与无状态平铺软链接机制，统一管理 Claude Code、Codex、Antigravity、Gemini CLI、OpenCode、GitHub Copilot 等 AI 编程智能体的 Skills、项目级挂载与官方插件开关。">
+  <meta name="keywords" content="Skills Hub, AI Agent Skills, Claude Code Skills, Codex Skills, Antigravity Skills, Gemini CLI Skills, macOS SwiftUI, SSOT, 软链接管理, SKILL.md, skills.sh">
+  <meta name="author" content="lhqs (lhqs.gu@gmail.com)">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="theme-color" content="#050507">
+
+  <link rel="canonical" href="https://skills.ninthfeast.com/">
+  <link rel="alternate" hreflang="zh-CN" href="https://skills.ninthfeast.com/">
+  <link rel="alternate" hreflang="en" href="https://skills.ninthfeast.com/en/">
+  <link rel="alternate" hreflang="x-default" href="https://skills.ninthfeast.com/">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Skills Hub">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:url" content="https://skills.ninthfeast.com/">
+  <meta property="og:title" content="Skills Hub — 统一管理多 AI 编程智能体的 macOS 原生 Skills 中心">
+  <meta property="og:description" content="单一事实来源 ~/skills/ + 无状态平铺软链接。支持 Claude Code、Codex、Antigravity、Gemini CLI、OpenCode、Copilot 等 9+ 智能体与项目级挂载。">
+  <meta property="og:image" content="https://skills.ninthfeast.com/assets/app-icon.png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta property="og:image:alt" content="Skills Hub macOS 应用图标">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Skills Hub — macOS 原生 AI Agent Skills 统一管理中心">
+  <meta name="twitter:description" content="通过 SSOT 与无状态软链接统一管理 Claude Code、Codex、Antigravity、Gemini CLI 等智能体的 Skills 与项目挂载。">
+  <meta name="twitter:image" content="https://skills.ninthfeast.com/assets/app-icon.png">
+
+  <link rel="stylesheet" href="/assets/styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://skills.ninthfeast.com/#website",
+        "url": "https://skills.ninthfeast.com/",
+        "name": "Skills Hub",
+        "inLanguage": "zh-CN",
+        "publisher": { "@id": "https://skills.ninthfeast.com/#author" }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://skills.ninthfeast.com/#author",
+        "name": "lhqs",
+        "email": "mailto:lhqs.gu@gmail.com",
+        "url": "https://skills.ninthfeast.com/"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://skills.ninthfeast.com/#app",
+        "name": "Skills Hub",
+        "alternateName": "SkillsHub",
+        "url": "https://skills.ninthfeast.com/",
+        "image": "https://skills.ninthfeast.com/assets/app-icon.png",
+        "description": "纯原生 SwiftUI macOS 应用（macOS 14.0+），基于单一事实来源（SSOT）与无状态一级平铺软链接机制，统一管理 Claude Code、Codex、Pi Agent、Antigravity、OpenCode、Gemini CLI、GitHub Copilot、WorkBuddy、Qoder 等 AI 编程智能体的 Skills、项目级挂载与官方插件开关。",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "macOS 14.0+",
+        "softwareRequirements": "macOS 14.0+, Swift 6.0+",
+        "programmingLanguage": "Swift",
+        "inLanguage": ["zh-CN", "en"],
+        "author": { "@id": "https://skills.ninthfeast.com/#author" },
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "featureList": [
+          "无状态文件系统架构（基于 lstat / readlink 实时读取软链接状态，与 ln -s 100% 互通）",
+          "支持 Claude Code、Codex、Pi Agent、Antigravity、OpenCode、Gemini CLI、GitHub Copilot、WorkBuddy、Qoder 及自定义 Agent",
+          "实体目录冲突保护与 Codex .system 目录强制忽略",
+          "项目级挂载（.agents/skills 与 .claude/skills 兼容软链）及 .git/info/exclude 一键忽略",
+          "内置 skills.sh 技能市场榜单浏览、SKILL.md 预览与 git clone --depth 1 一键入库",
+          "官方内置插件开关（~/.codex/config.toml 与 ~/.claude/settings.json）及 ~/skills/ Git 同步",
+          "DispatchSource 实时目录监听与 MenuBarExtra 菜单栏快捷入口"
+        ],
+        "downloadUrl": "https://static.ninthfeast.com/app/SkillsHub.zip",
+        "codeRepository": "https://github.com/di-ba-yan/skills-hub.git",
+        "isAccessibleForFree": true
+      },
+      {
+        "@type": "HowTo",
+        "name": "如何使用 Skills Hub 统一管理多 AI 智能体 Skills",
+        "description": "通过三步在 macOS 上建立单一事实来源 ~/skills/ 并向多个 AI 编程智能体分发软链接。",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "下载或编译 SkillsHub.app",
+            "text": "直接下载预打包应用 https://static.ninthfeast.com/app/SkillsHub.zip 解压运行，或在 macOS 14.0+ 环境下克隆开源仓库 https://github.com/di-ba-yan/skills-hub.git 并执行 make run。"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "建立单一事实来源 ~/skills/",
+            "text": "新建默认仓库、选择现有 iCloud/Git 目录，或使用内置 AI Agent 归档 Prompt 将散落在 ~/.claude/skills、~/.codex/skills 等目录的实体 Skill 归档至 ~/skills/<group>/<skill_name>/。"
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "一键切换全局或项目级软链接",
+            "text": "在主窗口三栏视图或菜单栏快捷面板中按智能体或项目勾选启用，App 将自动创建平铺软链接并实时监听目录变更。"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Skills Hub 会误删我原有的实体 Skill 文件夹吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "不会。在取消启用或移除链接前，Skills Hub 会通过 lstat 严格校验目标是否为符号链接（S_IFLNK），严禁删除任何实体目录。若目标目录中已存在同名实体文件夹，应用会标黄提示“实体目录冲突”并锁定开关，提供一键在 Finder 中打开以便安全核对。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Codex 内置的 ~/.codex/skills/.system 目录会受到影响吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "不会。Skills Hub 在扫描与软链接管理服务中显式忽略并保护 .system 等系统内置目录，既不会扫描归类，也不会创建或移除该目录。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "如果我平时也会在终端里使用 ln -s 手动建软链接，会和 App 冲突吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "完全不会冲突。Skills Hub 采用无状态架构（Stateless），不维护私有开关数据库，所有状态均通过 lstat / readlink 实时读取文件系统，配合 DispatchSource 目录监听，与终端 ln -s 命令 100% 互通。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "项目级挂载会污染团队仓库的 .gitignore 吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "不会。Skills Hub 支持一键将 .agents/skills 与 .claude/skills 追加写入项目本地的 <project>/.git/info/exclude，仅在本机生效，不改动团队共享的 .gitignore。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <a class="skip-link" href="#main-content">跳至正文内容</a>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="/">
+        <img src="/assets/app-icon.png" alt="Skills Hub" width="26" height="26">
+        <span>Skills Hub</span>
+      </a>
+
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#architecture">核心架构</a>
+        <a href="#agents">支持智能体</a>
+        <a href="#comparison">架构对比</a>
+        <a href="#quickstart">快速开始</a>
+        <a href="#faq">常见问题</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="lang-link" href="/en/" hreflang="en" lang="en">English</a>
+        <a class="lang-link" href="https://github.com/di-ba-yan/skills-hub" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="btn btn-primary btn-sm" href="https://static.ninthfeast.com/app/SkillsHub.zip">下载应用</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero">
+      <div class="container">
+        <div class="hero-eyebrow">
+          <span class="pulse" aria-hidden="true"></span>
+          <span>macOS 14.0+ · 原生 SwiftUI · 开源免费</span>
+        </div>
+
+        <h1>一套单一事实来源，<br>统领所有 AI 编程智能体</h1>
+
+        <p class="hero-lead">
+          <strong>Skills Hub</strong> 以 <code>~/skills/</code> 为唯一仓库，通过无状态一级平铺软链接，将你的 Skills 精准分发至
+          Claude Code、Codex、Antigravity、Gemini CLI、OpenCode 与 GitHub Copilot 等 9+ 智能体。
+        </p>
+
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="https://static.ninthfeast.com/app/SkillsHub.zip">下载 SkillsHub.zip</a>
+          <a class="btn btn-ghost" href="https://github.com/di-ba-yan/skills-hub" target="_blank" rel="noopener noreferrer">GitHub 开源仓库</a>
+        </div>
+
+        <div class="showcase-wrap" role="region" aria-label="Skills Hub 界面交互演示">
+          <div class="mac-window">
+            <div class="mac-titlebar">
+              <div class="traffic-lights" aria-hidden="true">
+                <span class="tl-r"></span>
+                <span class="tl-y"></span>
+                <span class="tl-g"></span>
+              </div>
+              <div class="segmented-control" role="tablist" aria-label="功能视图切换">
+                <button class="seg-btn active" role="tab" aria-selected="true" data-tab="global">全局软链接</button>
+                <button class="seg-btn" role="tab" aria-selected="false" data-tab="project">项目挂载</button>
+                <button class="seg-btn" role="tab" aria-selected="false" data-tab="registry">skills.sh</button>
+                <button class="seg-btn" role="tab" aria-selected="false" data-tab="plugins">插件与 Git</button>
+              </div>
+              <div class="mac-path">~/skills/</div>
+            </div>
+
+            <div class="mac-body">
+              <aside class="mac-sidebar" aria-label="侧边栏">
+                <div class="mac-section-label">仓库分组</div>
+                <div class="mac-nav-item active"><span>全部 Skills</span><span>18</span></div>
+                <div class="mac-nav-item"><span>agents/</span><span>7</span></div>
+                <div class="mac-nav-item"><span>claude/</span><span>6</span></div>
+                <div class="mac-nav-item"><span>lark/</span><span>5</span></div>
+                <div class="mac-section-label">工作区</div>
+                <div class="mac-nav-item"><span>我的项目</span><span>4</span></div>
+                <div class="mac-nav-item"><span>技能市场</span><span>Hot</span></div>
+                <div class="mac-nav-item"><span>官方插件</span><span>2</span></div>
+                <div class="mac-nav-item"><span>Git 与环境</span><span>✓</span></div>
+              </aside>
+
+              <div class="mac-list" aria-label="Skill 列表">
+                <div class="mac-skill-item active">
+                  <div class="mac-skill-name"><span>find-skills</span><span class="dot-live"></span></div>
+                  <div class="mac-skill-meta">agents · 5 个智能体已链接</div>
+                </div>
+                <div class="mac-skill-item">
+                  <div class="mac-skill-name"><span>session-to-obsidian</span><span class="dot-live"></span></div>
+                  <div class="mac-skill-meta">claude · 3 个智能体已链接</div>
+                </div>
+                <div class="mac-skill-item">
+                  <div class="mac-skill-name"><span>lark-doc</span><span class="dot-warn"></span></div>
+                  <div class="mac-skill-meta">lark · 1 处实体目录冲突</div>
+                </div>
+              </div>
+
+              <div class="mac-detail">
+                <div class="detail-panel active" data-panel="global">
+                  <div class="detail-top">
+                    <h3>find-skills</h3>
+                    <code>~/skills/agents/find-skills/SKILL.md</code>
+                  </div>
+                  <div class="switch-grid">
+                    <div class="switch-row interactive" role="switch" aria-checked="true" data-state="on" data-path="~/.claude/skills/find-skills">
+                      <div class="switch-info"><strong>Claude Code</strong><small>~/.claude/skills</small></div>
+                      <span class="mac-switch" aria-hidden="true"></span>
+                    </div>
+                    <div class="switch-row interactive" role="switch" aria-checked="true" data-state="on" data-path="~/.codex/skills/find-skills">
+                      <div class="switch-info"><strong>Codex (.system 保护)</strong><small>~/.codex/skills</small></div>
+                      <span class="mac-switch" aria-hidden="true"></span>
+                    </div>
+                    <div class="switch-row interactive" role="switch" aria-checked="true" data-state="on" data-path="~/.agents/skills/find-skills">
+                      <div class="switch-info"><strong>Antigravity</strong><small>~/.agents/skills</small></div>
+                      <span class="mac-switch" aria-hidden="true"></span>
+                    </div>
+                    <div class="switch-row interactive" role="switch" aria-checked="true" data-state="on" data-path="~/.gemini/skills/find-skills">
+                      <div class="switch-info"><strong>Gemini CLI</strong><small>~/.gemini/skills</small></div>
+                      <span class="mac-switch" aria-hidden="true"></span>
+                    </div>
+                    <div class="switch-row">
+                      <div class="switch-info"><strong>OpenCode</strong><small>~/.config/opencode/skills</small></div>
+                      <span class="conflict-tag">实体冲突</span>
+                    </div>
+                    <div class="switch-row interactive" role="switch" aria-checked="false" data-state="off" data-path="~/.copilot/skills/find-skills">
+                      <div class="switch-info"><strong>GitHub Copilot</strong><small>~/.copilot/skills</small></div>
+                      <span class="mac-switch" aria-hidden="true"></span>
+                    </div>
+                  </div>
+                  <div class="mac-statusbar">
+                    <span id="live-lstat-readout">lstat(~/.agents/skills/find-skills) -&gt; S_IFLNK -&gt; ~/skills/agents/find-skills</span>
+                    <span>点击开关试交互</span>
+                  </div>
+                </div>
+
+                <div class="detail-panel" data-panel="project">
+                  <div class="detail-top">
+                    <h3>项目级挂载 · skills-hub</h3>
+                    <code>&lt;project&gt;/.agents/skills/</code>
+                  </div>
+                  <div class="switch-grid">
+                    <div class="switch-row" data-state="on">
+                      <div class="switch-info"><strong>主挂载目录</strong><small>.agents/skills/find-skills</small></div>
+                      <span class="mac-switch" aria-hidden="true"></span>
+                    </div>
+                    <div class="switch-row" data-state="on">
+                      <div class="switch-info"><strong>Claude 兼容软链</strong><small>.claude/skills -&gt; ../.agents/skills</small></div>
+                      <span class="mac-switch" aria-hidden="true"></span>
+                    </div>
+                  </div>
+                  <div class="mac-statusbar">
+                    <span>.git/info/exclude 已本地隔离，零污染团队 .gitignore</span>
+                    <span>SSOT</span>
+                  </div>
+                </div>
+
+                <div class="detail-panel" data-panel="registry">
+                  <div class="detail-top">
+                    <h3>技能市场 · skills.sh</h3>
+                    <code>All Time / Trending (24h) / Hot</code>
+                  </div>
+                  <div class="switch-grid">
+                    <div class="switch-row" data-state="on">
+                      <div class="switch-info"><strong>远端 SKILL.md 预览</strong><small>原生 Markdown 与 GFM 表格</small></div>
+                      <span class="mac-switch" aria-hidden="true"></span>
+                    </div>
+                    <div class="switch-row" data-state="on">
+                      <div class="switch-info"><strong>git clone --depth 1</strong><small>落盘至 ~/skills/&lt;group&gt;/</small></div>
+                      <span class="mac-switch" aria-hidden="true"></span>
+                    </div>
+                  </div>
+                  <div class="mac-statusbar">
+                    <span>入库即遵守 ~/skills/ 单一事实来源，可立即勾选分发</span>
+                    <span>skills.sh</span>
+                  </div>
+                </div>
+
+                <div class="detail-panel" data-panel="plugins">
+                  <div class="detail-top">
+                    <h3>官方内置插件 &amp; Git 同步</h3>
+                    <code>TOML / JSON 安全原子读写</code>
+                  </div>
+                  <div class="switch-grid">
+                    <div class="switch-row" data-state="on">
+                      <div class="switch-info"><strong>Codex 官方插件</strong><small>~/.codex/config.toml (保留注释)</small></div>
+                      <span class="mac-switch" aria-hidden="true"></span>
+                    </div>
+                    <div class="switch-row" data-state="on">
+                      <div class="switch-info"><strong>Claude 官方插件</strong><small>~/.claude/settings.json</small></div>
+                      <span class="mac-switch" aria-hidden="true"></span>
+                    </div>
+                  </div>
+                  <div class="mac-statusbar">
+                    <span>内置 git init / commit / push，新机器支持一键 git clone 恢复</span>
+                    <span>Git Ready</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-label">Architecture</div>
+          <h2>克制、无状态、绝对安全的工程设计</h2>
+          <p>放弃繁重的数据库与封闭同步方案，用最纯粹的 POSIX 文件系统原语与原生 SwiftUI 构筑可靠的开发工具。</p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card span-7">
+            <div>
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              </div>
+              <h3>无状态软链接引擎（Stateless）</h3>
+              <p>不维护任何私有状态库。所有启用状态均通过 <code>lstat</code> 与 <code>readlink</code> 实时读取，配合 <code>DispatchSource</code> 目录监听与防抖刷新，与终端 <code>ln -s</code> 100% 互通。</p>
+            </div>
+            <div class="bento-mono-box">
+              <div>~/skills/<span class="hl">agents/find-skills</span>/SKILL.md</div>
+              <div>&nbsp;&nbsp;├── ~/.claude/skills/find-skills <span class="hl">→ linked</span></div>
+              <div>&nbsp;&nbsp;├── ~/.codex/skills/find-skills &nbsp;<span class="hl">→ linked (.system protected)</span></div>
+              <div>&nbsp;&nbsp;└── ~/.agents/skills/find-skills <span class="hl">→ linked</span></div>
+            </div>
+          </article>
+
+          <article class="bento-card span-5">
+            <div>
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <h3>实体目录零误删边界</h3>
+              <p>取消启用前强制校验 <code>S_IFLNK</code>，严禁删除任何实体目录。检测到同名实体文件夹时标黄提示「实体目录冲突」并锁定开关，支持一键跳转 Finder 核对。</p>
+            </div>
+            <div class="bento-mono-box">
+              <div>if st_mode &amp; S_IFMT != S_IFLNK &#123;</div>
+              <div>&nbsp;&nbsp;return .conflictEntity <span class="hl">// 绝不删除实体目录</span></div>
+              <div>&#125;</div>
+            </div>
+          </article>
+
+          <article class="bento-card span-4">
+            <div>
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <h3>项目级挂载与 Git 隔离</h3>
+              <p>挂载至 <code>&lt;project&gt;/.agents/skills/</code> 并自动补齐 <code>.claude/skills</code> 兼容软链，一键写入 <code>.git/info/exclude</code>，不污染团队 <code>.gitignore</code>。</p>
+            </div>
+          </article>
+
+          <article class="bento-card span-4">
+            <div>
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              </div>
+              <h3>skills.sh 市场与原生渲染</h3>
+              <p>内置 All Time / Trending (24h) / Hot 榜单与搜索，支持远端 <code>SKILL.md</code> 原生 GFM 渲染预览与 <code>git clone --depth 1</code> 一键入库。</p>
+            </div>
+          </article>
+
+          <article class="bento-card span-4">
+            <div>
+              <div class="bento-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              </div>
+              <h3>官方插件开关与 Git 同步</h3>
+              <p>安全读写 <code>~/.codex/config.toml</code>（保留原有注释）与 <code>~/.claude/settings.json</code>，内置 <code>~/skills/</code> 提交、推送与新机克隆恢复。</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="agents" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-label">Ecosystem</div>
+          <h2>一次维护，9+ 主流智能体即刻同步</h2>
+          <p>覆盖主流终端与桌面 AI 编程助手的默认 Skills 目录，并支持按需显隐或添加自定义 Agent 路径。</p>
+        </div>
+
+        <div class="hairline-grid">
+          <div class="hairline-cell">
+            <div class="cell-head"><strong>Claude Code</strong><span class="cell-tag">Built-in</span></div>
+            <code>~/.claude/skills</code>
+            <p>全局软链、项目级兼容软链及官方插件开关。</p>
+          </div>
+          <div class="hairline-cell">
+            <div class="cell-head"><strong>Codex</strong><span class="cell-tag">Built-in</span></div>
+            <code>~/.codex/skills</code>
+            <p>强制保护内置 <code>.system</code> 目录，安全读写 <code>config.toml</code>。</p>
+          </div>
+          <div class="hairline-cell">
+            <div class="cell-head"><strong>Antigravity</strong><span class="cell-tag">Built-in</span></div>
+            <code>~/.agents/skills</code>
+            <p>全局与项目级 <code>.agents/skills</code> 规范对齐。</p>
+          </div>
+          <div class="hairline-cell">
+            <div class="cell-head"><strong>Gemini CLI</strong><span class="cell-tag">Built-in</span></div>
+            <code>~/.gemini/skills</code>
+            <p>一键分发统一仓库中的全部标准化技能。</p>
+          </div>
+          <div class="hairline-cell">
+            <div class="cell-head"><strong>OpenCode</strong><span class="cell-tag">Built-in</span></div>
+            <code>~/.config/opencode/skills</code>
+            <p>无缝管理 XDG 配置目录中的平铺软链接。</p>
+          </div>
+          <div class="hairline-cell">
+            <div class="cell-head"><strong>GitHub Copilot</strong><span class="cell-tag">Built-in</span></div>
+            <code>~/.copilot/skills</code>
+            <p>从单一事实来源同步管理 Copilot Skills。</p>
+          </div>
+          <div class="hairline-cell">
+            <div class="cell-head"><strong>Pi Agent</strong><span class="cell-tag">Built-in</span></div>
+            <code>~/.pi/agent/skills</code>
+            <p>直接对接 Pi Agent 本地技能加载路径。</p>
+          </div>
+          <div class="hairline-cell">
+            <div class="cell-head"><strong>WorkBuddy</strong><span class="cell-tag">Built-in</span></div>
+            <code>~/.workbuddy/skills</code>
+            <p>开箱支持 WorkBuddy 全局技能目录分发。</p>
+          </div>
+          <div class="hairline-cell">
+            <div class="cell-head"><strong>Qoder &amp; 自定义 Agent</strong><span class="cell-tag">Extensible</span></div>
+            <code>~/.qoder/skills · 自定义路径</code>
+            <p>内置支持 Qoder，亦可在设置中添加任意目标目录。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="comparison" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-label">Comparison</div>
+          <h2>为什么选择 SSOT 单一事实来源</h2>
+          <p>对比多份复制、纯终端脚本与 Skills Hub 在可维护性、安全性与协同效率上的差异。</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>对比维度</th>
+                <th>手动复制多份目录</th>
+                <th>纯终端 ln -s 脚本</th>
+                <th class="col-best">Skills Hub</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>修改同步效率</td>
+                <td>需手动同步 5~9 个目录，极易遗漏</td>
+                <td>单处修改生效，但缺少全局状态总览</td>
+                <td class="col-best">~/skills/ 单点编辑，所有已链接智能体实时生效</td>
+              </tr>
+              <tr>
+                <td>冲突与误删防护</td>
+                <td>易覆盖不同版本的同名 Skill</td>
+                <td>rm 操作存在误删实体目录或 .system 风险</td>
+                <td class="col-best">强制校验 S_IFLNK，冲突标黄锁定，严禁删实体目录</td>
+              </tr>
+              <tr>
+                <td>项目级挂载隔离</td>
+                <td>易将个人技能提交进团队 Git 仓库</td>
+                <td>需手动建目录并维护 .git/info/exclude</td>
+                <td class="col-best">一键挂载并自动补齐 .claude 兼容链与 git exclude</td>
+              </tr>
+              <tr>
+                <td>发现、预览与备份</td>
+                <td>散落各处，跨机迁移成本高</td>
+                <td>无内置市场浏览与 Markdown 渲染</td>
+                <td class="col-best">内置 skills.sh 榜单、GFM 预览与 ~/skills/ Git 同步</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-label">Quickstart</div>
+          <h2>直接下载或从源码构建，三分钟完成归档</h2>
+          <p>支持直接下载 <a href="https://static.ninthfeast.com/app/SkillsHub.zip" style="text-decoration: underline;">SkillsHub.zip</a> 解压即用，或从 GitHub 开源仓库克隆编译（macOS 14.0+ / Swift 6.0+）。</p>
+        </div>
+
+        <div class="split-2">
+          <div class="terminal-card">
+            <div class="terminal-head">
+              <span class="terminal-title">1. 从 GitHub 源码克隆与运行</span>
+              <button class="copy-btn" type="button" data-copy-target="cmd-build" data-label="复制" data-copied="已复制">复制</button>
+            </div>
+            <div class="terminal-body">
+              <pre id="cmd-build"><code><span class="cmd-comment"># 克隆开源仓库并运行单元测试</span>
+git clone https://github.com/di-ba-yan/skills-hub.git
+cd skills-hub &amp;&amp; make test
+
+<span class="cmd-comment"># 打包为 dist/SkillsHub.app 并启动，或安装到 /Applications</span>
+make run
+make install</code></pre>
+            </div>
+          </div>
+
+          <div class="terminal-card">
+            <div class="terminal-head">
+              <span class="terminal-title">2. AI Agent 一键归档 Prompt</span>
+              <button class="copy-btn" type="button" data-copy-target="cmd-prompt" data-label="复制 Prompt" data-copied="已复制">复制 Prompt</button>
+            </div>
+            <div class="terminal-body">
+              <pre id="cmd-prompt"><code>请帮我把本机散落在各 AI 智能体目录中的 Skills 归档到统一仓库 ~/skills/，并原位替换为一级平铺软链接：
+1. 扫描 ~/.claude/skills、~/.codex/skills（跳过 .system）、~/.pi/agent/skills、~/.agents/skills、~/.config/opencode/skills、~/.gemini/skills、~/.copilot/skills、~/.workbuddy/skills、~/.qoder/skills。
+2. 对含 SKILL.md 的实体目录按来源归类到 ~/skills/&lt;group&gt;/&lt;skill_name&gt;/，内容不同则保留各自组别绝不覆盖。
+3. 归档后创建指向 ~/skills/&lt;group&gt;/&lt;skill_name&gt; 的 ln -s 软链接，执行前先列出计划确认。</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-label">FAQ</div>
+          <h2>常见问题</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Skills Hub 会误删我原有的实体 Skill 文件夹吗？</summary>
+            <div class="faq-answer">
+              不会。在取消启用或移除链接前，<code>SymlinkManager</code> 会通过 <code>lstat</code> 严格校验目标是否为符号链接（<code>S_IFLNK</code>），严禁删除任何实体目录。如果目标位置已存在同名实体目录，界面会标黄提示「实体目录冲突」并锁定开关，提供一键「在 Finder 中打开」。
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Codex 内置的 ~/.codex/skills/.system 目录会受到影响吗？</summary>
+            <div class="faq-answer">
+              不会。Skills Hub 在目录扫描与软链接管理中显式忽略并保护 <code>.system</code> 等系统内置目录，既不会将其误判为普通 Skill，也不会进行任何移动或删除操作。
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>我平时也在终端用 ln -s 手动建软链接，会和 App 冲突吗？</summary>
+            <div class="faq-answer">
+              完全不会。Skills Hub 采用无状态架构（Stateless），不自建开关状态数据库，所有状态均通过 <code>lstat</code> / <code>readlink</code> 实时读取文件系统，并通过 <code>DispatchSource</code> 自动监听刷新，与终端 <code>ln -s</code> 100% 互通。
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>项目级挂载会污染团队仓库的 .gitignore 吗？</summary>
+            <div class="faq-answer">
+              不会。Skills Hub 挂载至 <code>&lt;project&gt;/.agents/skills/&lt;skill_name&gt;</code>（并按需自动补齐 <code>.claude/skills -&gt; ../.agents/skills</code>），支持一键将这两个路径追加到仅本机生效的 <code>&lt;project&gt;/.git/info/exclude</code>，不改动团队共享的 <code>.gitignore</code>。
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Skills Hub</strong> · 作者：<a href="mailto:lhqs.gu@gmail.com">lhqs (lhqs.gu@gmail.com)</a>
+      </div>
+      <div class="footer-links">
+        <a href="https://static.ninthfeast.com/app/SkillsHub.zip">下载 SkillsHub.zip</a>
+        <a href="https://github.com/di-ba-yan/skills-hub" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="/en/" hreflang="en">English</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/llms-full.txt">llms-full.txt</a>
+        <a href="/sitemap.xml">Sitemap</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

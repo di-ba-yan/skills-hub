@@ -1,0 +1,21 @@
+{
+  "name": "Skills Hub",
+  "short_name": "Skills Hub",
+  "description": "Native SwiftUI macOS app to unify AI coding agent skills via Single Source of Truth (SSOT) and flat symlinks.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "icons": [
+    {
+      "src": "/assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
