@@ -493,6 +493,88 @@ func runAgentTargetsAndSettingsTests() throws {
     print("PASS: runAgentTargetsAndSettingsTests")
 }
 
+func runSkillRegistryTests() throws {
+    let fm = FileManager.default
+    let tempRoot = fm.temporaryDirectory
+        .appendingPathComponent("SkillsHubRegistryTests-\(UUID().uuidString)", isDirectory: true)
+    defer { try? fm.removeItem(at: tempRoot) }
+    try fm.createDirectory(at: tempRoot, withIntermediateDirectories: true)
+
+    // 1. JSON decoding & formatting
+    let sampleJSON = """
+    {
+      "skills": [
+        {
+          "source": "vercel-labs/skills",
+          "skillId": "find-skills",
+          "name": "find-skills",
+          "installs": 4697432,
+          "isOfficial": true
+        },
+        {
+          "source": "example/repo",
+          "skillId": "small-skill",
+          "name": "small-skill",
+          "installs": 842
+        }
+      ]
+    }
+    """.data(using: .utf8)!
+    let decoded = try SkillRegistryService.decodeSkillsResponse(from: sampleJSON)
+    try assertEqual(decoded.count, 2, "decoded registry skills count")
+    try assertEqual(decoded[0].formattedInstalls, "4.7M", "millions formatting")
+    try assertEqual(decoded[0].isOfficial, true, "official flag")
+    try assertEqual(decoded[1].formattedInstalls, "842", "hundreds formatting")
+    try assertEqual(decoded[1].isOfficial, false, "default official flag")
+
+    // 2. Local git repository install into SSOT
+    let fakeRepo = tempRoot.appendingPathComponent("remote-repo", isDirectory: true)
+    let nestedSkill = fakeRepo.appendingPathComponent("skills/find-skills", isDirectory: true)
+    try fm.createDirectory(at: nestedSkill.appendingPathComponent("scripts", isDirectory: true), withIntermediateDirectories: true)
+    try """
+    ---
+    name: find-skills
+    description: Find skills
+    ---
+    # Find Skills
+    """.write(to: nestedSkill.appendingPathComponent("SKILL.md"), atomically: true, encoding: .utf8)
+    try "echo ok".write(to: nestedSkill.appendingPathComponent("scripts/run.sh"), atomically: true, encoding: .utf8)
+
+    let git = GitRepositoryManager(repositoryURL: fakeRepo)
+    try git.initializeRepository()
+    for args in [["config", "user.email", "t@example.com"], ["config", "user.name", "T"]] {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/git")
+        p.arguments = ["-C", fakeRepo.path] + args
+        try p.run()
+        p.waitUntilExit()
+    }
+    try git.commitAll(message: "init skill")
+
+    let ssotRoot = tempRoot.appendingPathComponent("ssot-skills", isDirectory: true)
+    try fm.createDirectory(at: ssotRoot, withIntermediateDirectories: true)
+
+    let service = SkillRegistryService()
+    let installedURL = try service.install(
+        decoded[0],
+        into: ssotRoot,
+        group: "registry",
+        cloneURLOverride: fakeRepo
+    )
+    try assertEqual(
+        installedURL.path,
+        ssotRoot.appendingPathComponent("registry/find-skills").path,
+        "installed path in SSOT"
+    )
+    try assertTrue(fm.fileExists(atPath: installedURL.appendingPathComponent("SKILL.md").path), "SKILL.md copied")
+    try assertTrue(fm.fileExists(atPath: installedURL.appendingPathComponent("scripts/run.sh").path), "auxiliary scripts copied")
+
+    let scanResult = try SkillScanner(rootURL: ssotRoot).scan()
+    try assertEqual(scanResult.skills.map(\.id), ["registry/find-skills"], "scanner discovers installed registry skill")
+
+    print("PASS: runSkillRegistryTests")
+}
+
 do {
     try runScannerTests()
     try runSymlinkTests()
@@ -502,6 +584,7 @@ do {
     try runGitRepositoryTests()
     try runOnboardingAndSettingsTests()
     try runAgentTargetsAndSettingsTests()
+    try runSkillRegistryTests()
     print("ALL TESTS PASSED")
 } catch {
     fputs("TEST FAILED: \(error)\n", stderr)

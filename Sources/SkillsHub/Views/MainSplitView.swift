@@ -9,6 +9,9 @@ struct MainSplitView: View {
                 .navigationSplitViewColumnWidth(min: 180, ideal: 210, max: 260)
         } content: {
             switch store.selectedSidebarItem {
+            case .registry:
+                SkillRegistryListView(store: store)
+                    .navigationSplitViewColumnWidth(min: 300, ideal: 380, max: 520)
             case .plugins:
                 PluginsListView(store: store)
                     .navigationSplitViewColumnWidth(min: 280, ideal: 340, max: 460)
@@ -24,6 +27,8 @@ struct MainSplitView: View {
             }
         } detail: {
             switch store.selectedSidebarItem {
+            case .registry:
+                SkillRegistryDetailView(store: store)
             case .plugins:
                 PluginDetailView(store: store)
             case .gitStatus:

@@ -24,7 +24,10 @@
    - 支持通过选择器或拖拽添加本地项目，挂载至 `<project>/.agents/skills/<skill_name>`。
    - 若 `<project>/.claude/skills` 不存在，自动创建兼容软链 `../.agents/skills`。
    - 支持一键写入 `<project>/.git/info/exclude`（追加 `.agents/skills` 与 `.claude/skills`）。
-4. **官方内置插件开关与仓库 Git 同步**
+4. **技能市场（Skill Registry）与一键入库**
+   - 集成 `skills.sh` 榜单（`All Time` / `Trending (24h)` / `Hot`）与关键词搜索。
+   - 选中条目可在线预览远端 `SKILL.md` 文档，点击安装通过 `git clone --depth 1` 自动定位并落盘至 `~/skills/<分组>/<skill>`（严格遵守 SSOT），支持安装后立即勾选软链到指定 Agent。
+5. **官方内置插件开关与仓库 Git 同步**
    - 安全读写 `~/.codex/config.toml`（保留原有注释与配置）与 `~/.claude/settings.json` 中的官方插件开关。
    - 内置 `~/skills/` Git 状态查看、初始化、全部暂存 Commit 与 Push；支持新机器引导与 `git clone` 恢复。
 5. **原生界面与实时同步**

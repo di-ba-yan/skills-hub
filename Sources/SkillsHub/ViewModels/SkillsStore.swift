@@ -5,6 +5,7 @@ import SkillsHubCore
 
 public enum SidebarSelection: Hashable, Sendable {
     case all
+    case registry
     case group(String)
     case project(ProjectItem.ID)
     case plugins
@@ -33,6 +34,17 @@ public final class SkillsStore {
     public var isShowingCloneSheet: Bool = false
     public var lastErrorMessage: String?
 
+    public var registryLeaderboard: RegistryLeaderboard = .allTime
+    public var registrySearchText: String = ""
+    public private(set) var registrySkills: [RegistrySkillItem] = []
+    public var selectedRegistrySkillID: RegistrySkillItem.ID?
+    public private(set) var isLoadingRegistry: Bool = false
+    public private(set) var registryErrorMessage: String?
+    public private(set) var installingRegistrySkillIDs: Set<String> = []
+    public private(set) var registryPreviewMarkdown: [String: String] = [:]
+    public private(set) var loadingRegistryPreviewIDs: Set<String> = []
+    public var pendingInstallRegistrySkill: RegistrySkillItem?
+
     public private(set) var allAgentTargets: [AgentTarget] = []
     public private(set) var agentTargets: [AgentTarget] = []
     private let builtInAgentTargets: [AgentTarget]
@@ -41,6 +53,7 @@ public final class SkillsStore {
     private let symlinkManager: SymlinkManager
     private let projectStore: ProjectStore
     private let pluginManager: PluginConfigManager
+    private let registryService: SkillRegistryService
     private var gitManager: GitRepositoryManager
     private var directoryWatcher: DirectoryWatcher?
 
@@ -49,6 +62,7 @@ public final class SkillsStore {
         symlinkManager: SymlinkManager = SymlinkManager(),
         projectStore: ProjectStore = ProjectStore(),
         pluginManager: PluginConfigManager = PluginConfigManager(),
+        registryService: SkillRegistryService = SkillRegistryService(),
         agentTargets: [AgentTarget] = AgentTarget.defaultTargets(),
         enableWatcher: Bool = true
     ) {
@@ -58,6 +72,7 @@ public final class SkillsStore {
         self.symlinkManager = symlinkManager
         self.projectStore = projectStore
         self.pluginManager = pluginManager
+        self.registryService = registryService
         self.gitManager = GitRepositoryManager(repositoryURL: rootURL)
         self.builtInAgentTargets = agentTargets
         self.projects = projectStore.load()
@@ -82,6 +97,8 @@ public final class SkillsStore {
         switch selectedSidebarItem {
         case .all, .none:
             return "全部 Skills"
+        case .registry:
+            return "技能市场"
         case .group(let name):
             return name
         case .project(let id):
@@ -121,7 +138,7 @@ public final class SkillsStore {
         switch selectedSidebarItem {
         case .group(let groupName):
             baseFiltered = skills.filter { $0.group == groupName }
-        case .all, .project, .plugins, .gitStatus, .environment, .none:
+        case .all, .registry, .project, .plugins, .gitStatus, .environment, .none:
             baseFiltered = skills
         }
 
@@ -592,6 +609,105 @@ public final class SkillsStore {
     private func refreshAgentTargets() {
         allAgentTargets = settingsStore.allAgentTargets(builtInTargets: builtInAgentTargets)
         agentTargets = settingsStore.enabledAgentTargets(builtInTargets: builtInAgentTargets)
+    }
+
+    // MARK: - Skill Registry
+
+    public var selectedRegistrySkill: RegistrySkillItem? {
+        guard let selectedRegistrySkillID else { return nil }
+        return registrySkills.first { $0.id == selectedRegistrySkillID }
+    }
+
+    public func localSkill(matching item: RegistrySkillItem) -> SkillItem? {
+        skills.first { $0.directoryName == item.skillId || $0.name == item.name }
+    }
+
+    public func jumpToLocalSkill(_ skill: SkillItem) {
+        selectedSidebarItem = .all
+        selectedSkillID = skill.id
+    }
+
+    public func loadRegistrySkills(force: Bool = false) {
+        if !force && isLoadingRegistry {
+            return
+        }
+        let query = registrySearchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let leaderboard = registryLeaderboard
+        isLoadingRegistry = true
+        registryErrorMessage = nil
+
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                let items: [RegistrySkillItem]
+                if query.isEmpty {
+                    items = try await self.registryService.fetchLeaderboard(leaderboard, page: 0)
+                } else {
+                    items = try await self.registryService.search(query: query, limit: 30)
+                }
+                self.registrySkills = items
+                self.isLoadingRegistry = false
+                if let currentID = self.selectedRegistrySkillID,
+                   !items.contains(where: { $0.id == currentID }) {
+                    self.selectedRegistrySkillID = items.first?.id
+                } else if self.selectedRegistrySkillID == nil {
+                    self.selectedRegistrySkillID = items.first?.id
+                }
+                if let selected = self.selectedRegistrySkill {
+                    self.loadRegistryPreview(for: selected)
+                }
+            } catch {
+                self.isLoadingRegistry = false
+                self.registryErrorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    public func loadRegistryPreview(for item: RegistrySkillItem) {
+        if registryPreviewMarkdown[item.id] != nil || loadingRegistryPreviewIDs.contains(item.id) {
+            return
+        }
+        loadingRegistryPreviewIDs.insert(item.id)
+        Task { [weak self] in
+            guard let self else { return }
+            let markdown = await self.registryService.fetchPreviewMarkdown(for: item)
+            self.loadingRegistryPreviewIDs.remove(item.id)
+            if let markdown {
+                self.registryPreviewMarkdown[item.id] = markdown
+            }
+        }
+    }
+
+    public func installRegistrySkill(
+        _ item: RegistrySkillItem,
+        intoGroup group: String,
+        enableForTargets targets: [AgentTarget]
+    ) {
+        guard !installingRegistrySkillIDs.contains(item.id) else { return }
+        installingRegistrySkillIDs.insert(item.id)
+        let rootURL = skillsRootURL
+        let service = registryService
+
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                _ = try await Task.detached(priority: .userInitiated) {
+                    try service.install(item, into: rootURL, group: group)
+                }.value
+                self.installingRegistrySkillIDs.remove(item.id)
+                self.pendingInstallRegistrySkill = nil
+                self.reload()
+
+                if !targets.isEmpty, let installed = self.localSkill(matching: item) {
+                    for target in targets {
+                        self.setEnabled(true, skill: installed, target: target)
+                    }
+                }
+            } catch {
+                self.installingRegistrySkillIDs.remove(item.id)
+                self.lastErrorMessage = error.localizedDescription
+            }
+        }
     }
 
     // MARK: - Refresh & System Helpers

@@ -20,6 +20,21 @@ struct SidebarView: View {
                 }
                 .tag(SidebarSelection.all)
 
+                Label {
+                    HStack {
+                        Text("技能市场")
+                        Spacer()
+                        if !store.registrySkills.isEmpty {
+                            Text("\(store.registrySkills.count)")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                } icon: {
+                    Image(systemName: "sparkles.rectangle.stack")
+                }
+                .tag(SidebarSelection.registry)
+
                 ForEach(store.groups, id: \.self) { group in
                     Label {
                         HStack {
